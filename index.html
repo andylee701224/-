@@ -1,0 +1,1327 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <title>中華精測 2026 — Storyboard Preview</title>
+    <style>
+      :root {
+        --bg-void: #05080f;
+        --bg-space: #0b1320;
+        --panel: #14213d;
+        --titanium: #1b263b;
+        --line: #2a3a55;
+        --mist: #778da9;
+        --silver: #e0e1dd;
+        --white: #ffffff;
+        --cyan: #2ec4b6;
+        --gold: #fca311;
+        --signal-red: #e5383b;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg-void);
+        font-family: "Inter", system-ui, sans-serif;
+        color: var(--silver);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .scene {
+        position: absolute;
+        inset: 0;
+        background: var(--bg-space);
+        overflow: hidden;
+      }
+
+      .scene-content {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        padding: 96px 160px;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .scene-bg-glow {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          ellipse 60% 50% at 50% 55%,
+          rgba(46, 196, 182, 0.08),
+          transparent 70%
+        );
+        pointer-events: none;
+      }
+
+      .glow-gold {
+        background: radial-gradient(
+          ellipse 55% 45% at 50% 55%,
+          rgba(252, 163, 17, 0.07),
+          transparent 70%
+        );
+      }
+
+      .glow-tight {
+        background: radial-gradient(
+          circle 320px at 50% 50%,
+          rgba(46, 196, 182, 0.18),
+          transparent 70%
+        );
+      }
+
+      /* Persistent HUD */
+      .hud {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 50;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 18px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--mist);
+      }
+      .hud-tl {
+        position: absolute;
+        top: 48px;
+        left: 64px;
+      }
+      .hud-tr {
+        position: absolute;
+        top: 48px;
+        right: 64px;
+        text-align: right;
+      }
+      .hud-bl {
+        position: absolute;
+        bottom: 48px;
+        left: 64px;
+      }
+      .hud-br {
+        position: absolute;
+        bottom: 48px;
+        right: 64px;
+        text-align: right;
+      }
+      .hud-tick {
+        color: var(--cyan);
+      }
+
+      /* Typography */
+      .eyebrow {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 22px;
+        font-weight: 500;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--cyan);
+        margin-bottom: 24px;
+      }
+      .eyebrow.gold {
+        color: var(--gold);
+      }
+      .headline {
+        font-size: 120px;
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        line-height: 1.02;
+        color: var(--white);
+        margin: 0;
+        max-width: 1400px;
+      }
+      .headline.smaller {
+        font-size: 96px;
+      }
+      .subhead {
+        font-size: 34px;
+        font-weight: 500;
+        color: var(--silver);
+        margin-top: 32px;
+        max-width: 1200px;
+        line-height: 1.4;
+      }
+      .label {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 18px;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--mist);
+      }
+
+      /* VO caption strip — bottom of frame */
+      .vo {
+        position: absolute;
+        left: 160px;
+        right: 160px;
+        bottom: 120px;
+        font-size: 36px;
+        font-weight: 500;
+        line-height: 1.45;
+        color: var(--silver);
+        text-align: center;
+        max-width: 1600px;
+        margin: 0 auto;
+        z-index: 20;
+      }
+      .vo::before {
+        content: "";
+        display: block;
+        width: 64px;
+        height: 2px;
+        background: var(--cyan);
+        margin: 0 auto 24px;
+      }
+
+      /* Transition veil */
+      .veil {
+        position: absolute;
+        inset: 0;
+        background: var(--bg-void);
+        z-index: 100;
+        opacity: 0;
+      }
+      .veil-line {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background: var(--cyan);
+        box-shadow: 0 0 24px rgba(46, 196, 182, 0.8);
+        left: -10px;
+        z-index: 101;
+        opacity: 0;
+      }
+
+      /* ===== S01: 時代命題 ===== */
+      #s1 .grid {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-columns: repeat(24, 1fr);
+        grid-template-rows: repeat(14, 1fr);
+        gap: 2px;
+      }
+      #s1 .grid-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--line);
+        justify-self: center;
+        align-self: center;
+        opacity: 0;
+      }
+      #s1 .hero-dot {
+        background: var(--cyan);
+        box-shadow: 0 0 24px rgba(46, 196, 182, 0.9);
+      }
+      #s1 .s1-text {
+        position: absolute;
+        bottom: 280px;
+        left: 160px;
+        right: 160px;
+        text-align: center;
+      }
+
+      /* ===== S02: 命題凝結 ===== */
+      #s2 .chip {
+        position: absolute;
+        left: 50%;
+        top: 56%;
+        transform: translate(-50%, -50%);
+        width: 280px;
+        height: 280px;
+        border: 1px solid var(--line);
+        background: var(--titanium);
+      }
+      #s2 .chip::before {
+        content: "";
+        position: absolute;
+        inset: 28px;
+        border: 1px solid var(--mist);
+        opacity: 0.4;
+      }
+      #s2 .pad {
+        position: absolute;
+        left: 50%;
+        top: 56%;
+        transform: translate(-50%, -50%);
+        width: 28px;
+        height: 28px;
+        background: var(--gold);
+        box-shadow: 0 0 16px rgba(252, 163, 17, 0.7);
+      }
+      #s2 .probe {
+        position: absolute;
+        left: 50%;
+        top: -100px;
+        transform: translateX(-50%);
+        width: 4px;
+        height: 480px;
+        background: linear-gradient(
+          to bottom,
+          var(--line),
+          var(--mist) 70%,
+          var(--cyan)
+        );
+        box-shadow: 0 0 12px rgba(46, 196, 182, 0.4);
+      }
+      #s2 .probe::after {
+        content: "";
+        position: absolute;
+        bottom: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 0;
+        height: 0;
+        border-left: 6px solid transparent;
+        border-right: 6px solid transparent;
+        border-top: 14px solid var(--cyan);
+      }
+      #s2 .probe-label {
+        position: absolute;
+        right: -180px;
+        top: 50%;
+        transform: translateY(-50%);
+        white-space: nowrap;
+        color: var(--cyan);
+        font-family: "JetBrains Mono", monospace;
+        font-size: 16px;
+        letter-spacing: 0.1em;
+      }
+      #s2 .probe-label::before {
+        content: "";
+        display: inline-block;
+        width: 100px;
+        height: 1px;
+        background: var(--cyan);
+        vertical-align: middle;
+        margin-right: 12px;
+      }
+
+      /* ===== S03: 晶圓 ===== */
+      #s3 .wafer-wrap {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 760px;
+        height: 760px;
+      }
+      #s3 svg {
+        width: 100%;
+        height: 100%;
+      }
+      #s3 .callout-25um {
+        position: absolute;
+        left: calc(50% + 200px);
+        top: calc(50% - 40px);
+        color: var(--cyan);
+        font-family: "JetBrains Mono", monospace;
+      }
+      #s3 .callout-25um .big {
+        font-size: 56px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--white);
+      }
+      #s3 .callout-25um .sub {
+        font-size: 16px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--mist);
+        margin-top: 8px;
+      }
+
+      /* ===== S04: 探針卡解剖 ===== */
+      #s4 .layers {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -52%);
+        width: 720px;
+        height: 520px;
+      }
+      #s4 .layer {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 90px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        padding: 0 32px;
+        justify-content: space-between;
+      }
+      #s4 .layer-name {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        color: var(--white);
+      }
+      #s4 .layer-sub {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 14px;
+        letter-spacing: 0.1em;
+        color: var(--mist);
+        text-transform: uppercase;
+      }
+      #s4 .signal-line {
+        position: absolute;
+        height: 2px;
+        background: var(--cyan);
+        opacity: 0;
+      }
+      #s4 .signal-line.power {
+        background: var(--gold);
+      }
+      #s4 .signal-line.heat {
+        background: var(--signal-red);
+      }
+
+      /* ===== S05: 製程矩陣 ===== */
+      #s5 .matrix {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -52%);
+        display: grid;
+        grid-template-columns: repeat(3, 220px);
+        grid-template-rows: repeat(3, 140px);
+        gap: 16px;
+      }
+      #s5 .cell {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        padding: 16px 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        opacity: 0;
+      }
+      #s5 .cell-no {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        color: var(--cyan);
+        letter-spacing: 0.16em;
+      }
+      #s5 .cell-name {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--white);
+        line-height: 1.2;
+      }
+      #s5 .ar47 {
+        position: absolute;
+        right: 160px;
+        top: 50%;
+        transform: translateY(-50%);
+        text-align: right;
+        opacity: 0;
+      }
+      #s5 .ar47 .label {
+        font-size: 22px;
+        color: var(--cyan);
+        letter-spacing: 0.16em;
+      }
+      #s5 .ar47 .value {
+        font-size: 200px;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.04em;
+        color: var(--white);
+        font-family: "Inter", sans-serif;
+      }
+      #s5 .ar47 .unit {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 16px;
+        color: var(--mist);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        margin-top: 12px;
+      }
+
+      /* ===== S06: AI 核心 ===== */
+      #s6 .ai-stage {
+        position: absolute;
+        inset: 0;
+      }
+      #s6 .cube {
+        position: absolute;
+        width: 200px;
+        height: 200px;
+        border: 1px solid var(--cyan);
+        background: rgba(46, 196, 182, 0.04);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 18px;
+        box-sizing: border-box;
+        opacity: 0;
+      }
+      #s6 .cube .c-id {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 13px;
+        color: var(--cyan);
+        letter-spacing: 0.18em;
+      }
+      #s6 .cube .c-name {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--white);
+      }
+      #s6 .cube .c-target {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--mist);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      #s6 .cube-1 {
+        left: 290px;
+        top: 380px;
+      }
+      #s6 .cube-2 {
+        left: 540px;
+        top: 240px;
+      }
+      #s6 .cube-3 {
+        left: 290px;
+        top: 620px;
+      }
+      #s6 .core {
+        position: absolute;
+        left: 1180px;
+        top: 440px;
+        width: 220px;
+        height: 220px;
+        border-radius: 50%;
+        border: 2px solid var(--cyan);
+        background: radial-gradient(
+          circle at 50% 50%,
+          rgba(46, 196, 182, 0.3),
+          transparent 70%
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+      }
+      #s6 .core::before {
+        content: "AI CORE";
+        font-family: "JetBrains Mono", monospace;
+        font-size: 16px;
+        color: var(--cyan);
+        letter-spacing: 0.2em;
+      }
+      #s6 .mesh-line {
+        position: absolute;
+        height: 1px;
+        background: linear-gradient(
+          to right,
+          rgba(46, 196, 182, 0),
+          rgba(46, 196, 182, 0.8),
+          rgba(46, 196, 182, 0)
+        );
+        transform-origin: 0 50%;
+        opacity: 0;
+      }
+      #s6 .curve-panel {
+        position: absolute;
+        right: 100px;
+        bottom: 200px;
+        width: 380px;
+        height: 140px;
+        border: 1px solid var(--line);
+        background: rgba(11, 19, 32, 0.8);
+        padding: 16px;
+        box-sizing: border-box;
+        opacity: 0;
+      }
+      #s6 .curve-panel .lbl {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--mist);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      #s6 .curve-panel svg {
+        width: 100%;
+        height: 80px;
+        margin-top: 4px;
+      }
+
+      /* ===== S07: ESG ===== */
+      #s7 .esg-stage {
+        position: absolute;
+        inset: 96px 160px;
+      }
+      #s7 .energy-row {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+      #s7 .node {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        padding: 20px 28px;
+        flex: 1;
+        opacity: 0;
+      }
+      #s7 .node .icon {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--gold);
+        letter-spacing: 0.16em;
+        margin-bottom: 12px;
+      }
+      #s7 .node .ttl {
+        font-size: 22px;
+        font-weight: 600;
+        color: var(--white);
+      }
+      #s7 .node .meta {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        color: var(--mist);
+        letter-spacing: 0.1em;
+        margin-top: 8px;
+      }
+      #s7 .arrow {
+        flex: 0 0 36px;
+        height: 1px;
+        background: var(--gold);
+        position: relative;
+        opacity: 0;
+      }
+      #s7 .arrow::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: -4px;
+        width: 0;
+        height: 0;
+        border-top: 4px solid transparent;
+        border-bottom: 4px solid transparent;
+        border-left: 8px solid var(--gold);
+      }
+      #s7 .pipeline {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 320px;
+        background: var(--titanium);
+        border: 1px solid var(--line);
+        padding: 28px 32px;
+        opacity: 0;
+      }
+      #s7 .pipeline .ttl {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 13px;
+        color: var(--cyan);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+      }
+      #s7 .pipeline .flow {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        font-size: 22px;
+        color: var(--silver);
+      }
+      #s7 .pipeline .step {
+        opacity: 0;
+      }
+      #s7 .pipeline .step.bright {
+        color: var(--white);
+        font-weight: 600;
+      }
+      #s7 .pipeline .sep {
+        color: var(--cyan);
+        font-family: "JetBrains Mono", monospace;
+        opacity: 0;
+      }
+
+      /* ===== S08: 全球測試網 ===== */
+      #s8 .world {
+        position: absolute;
+        inset: 0;
+      }
+      #s8 svg.world-grid {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -55%);
+        width: 1280px;
+        height: 720px;
+      }
+      #s8 .city {
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--cyan);
+        box-shadow: 0 0 18px rgba(46, 196, 182, 0.9);
+        transform: translate(-50%, -50%);
+        opacity: 0;
+      }
+      #s8 .city-label {
+        position: absolute;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 13px;
+        color: var(--mist);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        transform: translateY(18px);
+        opacity: 0;
+      }
+      #s8 .city-label .big {
+        display: block;
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--white);
+        letter-spacing: 0.06em;
+      }
+
+      /* ===== S09: 收束 ===== */
+      #s9 {
+        background: var(--bg-void);
+      }
+      #s9 .probe-final {
+        position: absolute;
+        left: 50%;
+        top: 40%;
+        transform: translateX(-50%);
+        width: 3px;
+        height: 240px;
+        background: linear-gradient(
+          to bottom,
+          var(--line),
+          var(--mist) 70%,
+          var(--gold)
+        );
+        opacity: 0;
+      }
+      #s9 .probe-final::after {
+        content: "";
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 0;
+        height: 0;
+        border-left: 5px solid transparent;
+        border-right: 5px solid transparent;
+        border-top: 12px solid var(--gold);
+      }
+      #s9 .probe-arc {
+        position: absolute;
+        left: 50%;
+        top: 60%;
+        transform: translate(-50%, -50%);
+        width: 480px;
+        height: 4px;
+        background: radial-gradient(
+          ellipse 50% 50% at 50% 50%,
+          rgba(252, 163, 17, 0.6),
+          transparent 70%
+        );
+        opacity: 0;
+      }
+      #s9 .logo-block {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 68%;
+        text-align: center;
+      }
+      #s9 .logo {
+        font-size: 86px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        color: var(--white);
+        margin: 0;
+        opacity: 0;
+      }
+      #s9 .logo .mark {
+        color: var(--cyan);
+      }
+      #s9 .slogan {
+        font-size: 26px;
+        font-weight: 500;
+        color: var(--silver);
+        margin-top: 24px;
+        letter-spacing: 0.1em;
+        opacity: 0;
+      }
+      #s9 .slogan-en {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 14px;
+        color: var(--mist);
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        margin-top: 16px;
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div data-composition-id="root" data-width="1920" data-height="1080" data-start="0" data-duration="220">
+      <!-- ===== Persistent HUD (0–220s) ===== -->
+      <div id="hud" class="hud clip" data-start="0" data-duration="220" data-track-index="0">
+        <div class="hud-tl">CHPT // STORYBOARD PREVIEW</div>
+        <div class="hud-tr">2026 · BRAND FILM v0.1</div>
+        <div class="hud-bl">
+          <span class="hud-tick">●</span> <span id="hud-scene">S01 — 起｜時代命題</span>
+        </div>
+        <div class="hud-br"><span id="hud-tc">00:00 / 03:40</span></div>
+      </div>
+
+      <!-- ===== S01 起｜時代命題 (0–18) ===== -->
+      <div id="s1" class="scene clip" data-start="0" data-duration="18" data-track-index="1">
+        <div class="scene-bg-glow"></div>
+        <div class="grid" id="s1-grid"></div>
+        <div class="s1-text">
+          <div class="eyebrow" id="s1-eb">S01 · 00:00 — 起 / Awaken</div>
+          <h1 class="headline smaller" id="s1-hl">當人類的運算<br />超越想像的尺度</h1>
+        </div>
+        <div class="vo" id="s1-vo">
+          當人類的運算速度，超越想像的尺度；當資料中心日夜未眠，AI 持續推進邊界——每一次運算的背後，都來自一場精準到極致的對話。
+        </div>
+      </div>
+
+      <!-- ===== S02 命題凝結 (18–35) ===== -->
+      <div id="s2" class="scene clip" data-start="18" data-duration="17" data-track-index="1" data-layout-allow-overflow>
+        <div class="scene-bg-glow glow-tight"></div>
+        <div class="chip" id="s2-chip"></div>
+        <div class="pad" id="s2-pad"></div>
+        <div class="probe" id="s2-probe" data-layout-allow-overflow>
+          <div class="probe-label" id="s2-probe-label" data-layout-allow-overflow>PROBE · 25 μm · CONTACT-1</div>
+        </div>
+        <div class="vo" id="s2-vo">
+          在每一顆晶片真正走向世界之前，都必須先通過一場肉眼看不見的試煉。
+        </div>
+      </div>
+
+      <!-- ===== S03 進入晶圓 (35–60) ===== -->
+      <div id="s3" class="scene clip" data-start="35" data-duration="25" data-track-index="1">
+        <div class="scene-bg-glow"></div>
+        <div class="wafer-wrap">
+          <svg id="s3-wafer" viewBox="0 0 760 760">
+            <defs>
+              <radialGradient id="waferGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#1B263B" />
+                <stop offset="80%" stop-color="#0B1320" />
+                <stop offset="100%" stop-color="#0B1320" />
+              </radialGradient>
+            </defs>
+            <circle cx="380" cy="380" r="360" fill="url(#waferGlow)" stroke="#2A3A55" stroke-width="1" />
+            <g id="s3-dies" stroke="#2A3A55" stroke-width="1" fill="none"></g>
+            <circle id="s3-target" cx="440" cy="340" r="14" fill="none" stroke="#2EC4B6" stroke-width="2" opacity="0" />
+            <line id="s3-callout-line" x1="454" y1="340" x2="600" y2="340" stroke="#2EC4B6" stroke-width="1" opacity="0" />
+          </svg>
+        </div>
+        <div class="callout-25um" id="s3-callout">
+          <div class="big">25 μm</div>
+          <div class="sub">PROBE TIP DIAMETER · ZERO TOLERANCE</div>
+        </div>
+        <div class="vo" id="s3-vo">
+          晶圓上的每一個節點，都是一個正在等待被驗證的未來。而連接它與世界的，是一根直徑僅二十五微米、必須毫無誤差的探針。
+        </div>
+      </div>
+
+      <!-- ===== S04 探針卡解剖 (60–90) ===== -->
+      <div id="s4" class="scene clip" data-start="60" data-duration="30" data-track-index="1">
+        <div class="scene-bg-glow"></div>
+        <div class="layers">
+          <div class="layer" id="s4-l1" style="top: 0">
+            <div>
+              <div class="layer-name">PCB</div>
+              <div class="layer-sub">CIRCUIT BOARD · SIGNAL ROUTING</div>
+            </div>
+            <div class="label" style="color: var(--cyan)">iPD</div>
+          </div>
+          <div class="layer" id="s4-l2" style="top: 215px">
+            <div>
+              <div class="layer-name">ST</div>
+              <div class="layer-sub">ORGANIC SUBSTRATE · MULTI-LAYER</div>
+            </div>
+            <div class="label" style="color: var(--cyan)">iSD</div>
+          </div>
+          <div class="layer" id="s4-l3" style="top: 430px">
+            <div>
+              <div class="layer-name">PH</div>
+              <div class="layer-sub">PROBE HEAD · 25μm MICROSTRUCTURE</div>
+            </div>
+            <div class="label" style="color: var(--cyan)">iPHD</div>
+          </div>
+          <div class="signal-line" id="s4-sig1" style="left: 32px; top: 50px; width: 280px"></div>
+          <div class="signal-line power" id="s4-sig2" style="left: 32px; top: 265px; width: 360px"></div>
+          <div class="signal-line heat" id="s4-sig3" style="left: 32px; top: 480px; width: 220px"></div>
+        </div>
+        <div class="vo" id="s4-vo">
+          電路板、載板、探針頭——三個層級、數千條訊號通道，在毫釐之間構築起一座精密的橋樑。讓功率、訊號與熱量，找到各自最穩定的路徑。
+        </div>
+      </div>
+
+      <!-- ===== S05 製程矩陣 (90–120) ===== -->
+      <div id="s5" class="scene clip" data-start="90" data-duration="30" data-track-index="1">
+        <div class="scene-bg-glow"></div>
+        <div class="matrix" id="s5-matrix">
+          <div class="cell"><div class="cell-no">01 · M</div><div class="cell-name">PCB 蝕刻</div></div>
+          <div class="cell"><div class="cell-no">02 · E</div><div class="cell-name">微線製程</div></div>
+          <div class="cell"><div class="cell-no">03 · M</div><div class="cell-name">厚板層壓</div></div>
+          <div class="cell"><div class="cell-no">04 · C</div><div class="cell-name">ST 載板燒結</div></div>
+          <div class="cell"><div class="cell-no">05 · M</div><div class="cell-name">PH 微機構</div></div>
+          <div class="cell"><div class="cell-no">06 · O</div><div class="cell-name">導板散熱</div></div>
+          <div class="cell"><div class="cell-no">07 · E</div><div class="cell-name">電性量測</div></div>
+          <div class="cell"><div class="cell-no">08 · O</div><div class="cell-name">訊號完整性</div></div>
+          <div class="cell"><div class="cell-no">09 · M</div><div class="cell-name">All in House</div></div>
+        </div>
+        <div class="ar47" id="s5-ar47">
+          <div class="label">ASPECT RATIO</div>
+          <div class="value">47</div>
+          <div class="unit">HIGH-ASPECT THROUGH-VIA · INDUSTRY EDGE</div>
+        </div>
+        <div class="vo" id="s5-vo">
+          從電性、機構，到化學與光學；從高頻寬到大電流；中華精測以 All in House 的整合能量，把每一道測試介面的極限，推進到 AR 47 的精密尺度。
+        </div>
+      </div>
+
+      <!-- ===== S06 AI 驅動核心 (120–150) ===== -->
+      <div id="s6" class="scene clip" data-start="120" data-duration="30" data-track-index="1">
+        <div class="scene-bg-glow"></div>
+        <div class="ai-stage">
+          <div class="cube cube-1" id="s6-c1">
+            <div>
+              <div class="c-id">iPD</div>
+              <div class="c-name">電路板布線</div>
+            </div>
+            <div class="c-target">PCB · ROUTING ENGINE</div>
+          </div>
+          <div class="cube cube-2" id="s6-c2">
+            <div>
+              <div class="c-id">iSD</div>
+              <div class="c-name">載板層疊</div>
+            </div>
+            <div class="c-target">ST · STACK SOLVER</div>
+          </div>
+          <div class="cube cube-3" id="s6-c3">
+            <div>
+              <div class="c-id">iPHD</div>
+              <div class="c-name">探針頭微機構</div>
+            </div>
+            <div class="c-target">PH · MICROSTRUCTURE AI</div>
+          </div>
+          <div class="core" id="s6-core"></div>
+          <div class="mesh-line" id="s6-m1" style="left: 490px; top: 480px; width: 700px"></div>
+          <div class="mesh-line" id="s6-m2" style="left: 740px; top: 340px; width: 460px; transform: rotate(8deg)"></div>
+          <div class="mesh-line" id="s6-m3" style="left: 490px; top: 720px; width: 700px; transform: rotate(-12deg)"></div>
+          <div class="curve-panel" id="s6-curve">
+            <div class="lbl">DESIGN ERROR · RED→GREEN CONVERGENCE</div>
+            <svg viewBox="0 0 350 80" preserveAspectRatio="none">
+              <path id="s6-curve-path" d="M 0 70 L 30 60 L 60 30 L 90 8 L 120 35 L 150 50 L 200 60 L 250 66 L 350 68"
+                    fill="none" stroke="#E5383B" stroke-width="2" />
+              <line x1="0" y1="68" x2="350" y2="68" stroke="#2EC4B6" stroke-width="1" stroke-dasharray="4 4" opacity="0.5" />
+            </svg>
+          </div>
+        </div>
+        <div class="vo" id="s6-vo">
+          當製程邁向二奈米以下，AI 不再只是工具，而是設計的核心。iPD、iSD、iPHD——三套智慧引擎並行運算，讓設計趨近於零誤差，讓交期，被重新定義。
+        </div>
+      </div>
+
+      <!-- ===== S07 ESG 與知識傳承 (150–180) ===== -->
+      <div id="s7" class="scene clip" data-start="150" data-duration="30" data-track-index="1">
+        <div class="scene-bg-glow glow-gold"></div>
+        <div class="esg-stage">
+          <div class="energy-row">
+            <div class="node" id="s7-n1">
+              <div class="icon">SOLAR · 01</div>
+              <div class="ttl">屋頂太陽能</div>
+              <div class="meta">RENEWABLE INPUT</div>
+            </div>
+            <div class="arrow" id="s7-a1"></div>
+            <div class="node" id="s7-n2">
+              <div class="icon">PROCESS · 02</div>
+              <div class="ttl">精密蝕刻產線</div>
+              <div class="meta">CLOSED-LOOP H₂O / CHEM</div>
+            </div>
+            <div class="arrow" id="s7-a2"></div>
+            <div class="node" id="s7-n3">
+              <div class="icon">OUTPUT · 03</div>
+              <div class="ttl">每一張電路板</div>
+              <div class="meta">CARBON-AWARE BOM</div>
+            </div>
+          </div>
+          <div class="pipeline" id="s7-pipe">
+            <div class="ttl">KNOWLEDGE · HUMAN → AI → NEXT GEN</div>
+            <div class="flow">
+              <span class="step" id="s7-st1">手繪設計圖</span>
+              <span class="sep" id="s7-sp1">⟶</span>
+              <span class="step bright" id="s7-st2">向量數據</span>
+              <span class="sep" id="s7-sp2">⟶</span>
+              <span class="step" id="s7-st3">AI 知識庫</span>
+              <span class="sep" id="s7-sp3">⟶</span>
+              <span class="step bright" id="s7-st4">新一代設計流程</span>
+            </div>
+          </div>
+        </div>
+        <div class="vo" id="s7-vo">
+          綠色智造，不是口號；而是寫進每一張電路板的能源紀律。知識在數據裡傳承，人才在 AI 旁成長；讓今天的累積，成為明天產業的長線力量。
+        </div>
+      </div>
+
+      <!-- ===== S08 全球測試網 (180–205) ===== -->
+      <div id="s8" class="scene clip" data-start="180" data-duration="25" data-track-index="1">
+        <div class="scene-bg-glow"></div>
+        <div class="world">
+          <svg class="world-grid" viewBox="0 0 1280 720">
+            <defs>
+              <pattern id="worldDots" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r="1" fill="#2A3A55" />
+              </pattern>
+            </defs>
+            <rect width="1280" height="720" fill="url(#worldDots)" opacity="0.4" />
+            <ellipse cx="640" cy="360" rx="520" ry="260" fill="none" stroke="#2A3A55" stroke-width="1" />
+            <ellipse cx="640" cy="360" rx="380" ry="190" fill="none" stroke="#2A3A55" stroke-width="1" opacity="0.6" />
+            <line x1="120" y1="360" x2="1160" y2="360" stroke="#2A3A55" stroke-width="1" opacity="0.4" />
+            <line x1="640" y1="100" x2="640" y2="620" stroke="#2A3A55" stroke-width="1" opacity="0.4" />
+
+            <path id="s8-arc-1" d="M 580 360 Q 620 200 760 220" fill="none" stroke="#2EC4B6" stroke-width="1.5" opacity="0" />
+            <path id="s8-arc-2" d="M 580 360 Q 460 280 320 320" fill="none" stroke="#2EC4B6" stroke-width="1.5" opacity="0" />
+            <path id="s8-arc-3" d="M 580 360 Q 600 460 620 480" fill="none" stroke="#2EC4B6" stroke-width="1.5" opacity="0" />
+            <path id="s8-arc-4" d="M 580 360 Q 580 320 540 280" fill="none" stroke="#2EC4B6" stroke-width="1.5" opacity="0" />
+            <path id="s8-arc-5" d="M 580 360 Q 640 380 660 400" fill="none" stroke="#2EC4B6" stroke-width="1.5" opacity="0" />
+          </svg>
+
+          <!-- Cities positioned in absolute pixels over the 1920x1080 canvas -->
+          <div class="city" id="s8-pj" style="left: 870px; top: 510px"></div>
+          <div class="city-label" id="s8-pj-l" style="left: 870px; top: 510px">
+            <span class="big">平鎮 · PINGJEN</span>
+            <span>HEADQUARTERS · TW</span>
+          </div>
+
+          <div class="city" id="s8-hc" style="left: 830px; top: 470px"></div>
+          <div class="city-label" id="s8-hc-l" style="left: 830px; top: 470px; transform: translate(-110px, -30px);">
+            <span class="big">新竹 · HSINCHU</span>
+            <span>R&D · TW</span>
+          </div>
+
+          <div class="city" id="s8-kh" style="left: 890px; top: 560px"></div>
+          <div class="city-label" id="s8-kh-l" style="left: 890px; top: 560px">
+            <span class="big">楠梓 · KAOHSIUNG</span>
+            <span>FAB · TW</span>
+          </div>
+
+          <div class="city" id="s8-sc" style="left: 480px; top: 470px"></div>
+          <div class="city-label" id="s8-sc-l" style="left: 480px; top: 470px; transform: translate(-180px, 0);">
+            <span class="big">SANTA CLARA</span>
+            <span>NORTH AMERICA · US</span>
+          </div>
+
+          <div class="city" id="s8-tk" style="left: 1100px; top: 440px"></div>
+          <div class="city-label" id="s8-tk-l" style="left: 1100px; top: 440px">
+            <span class="big">東京 · TOKYO</span>
+            <span>NORTH ASIA · JP</span>
+          </div>
+
+          <div class="city" id="s8-sh" style="left: 990px; top: 580px"></div>
+          <div class="city-label" id="s8-sh-l" style="left: 990px; top: 580px">
+            <span class="big">上海 · SHANGHAI</span>
+            <span>GREATER CHINA · CN</span>
+          </div>
+        </div>
+        <div class="vo" id="s8-vo">
+          從平鎮、新竹、楠梓，到聖塔克拉拉、東京、上海——我們以六座座標，串連起全球半導體的測試版圖。
+        </div>
+      </div>
+
+      <!-- ===== S09 品牌收束 (205–220) ===== -->
+      <div id="s9" class="scene clip" data-start="205" data-duration="15" data-track-index="1">
+        <div class="probe-final" id="s9-probe"></div>
+        <div class="probe-arc" id="s9-arc"></div>
+        <div class="logo-block">
+          <h1 class="logo" id="s9-logo"><span class="mark">CHPT</span> 中華精測</h1>
+          <div class="slogan" id="s9-slogan">精微之尺，定義時代運算</div>
+          <div class="slogan-en" id="s9-slogan-en">Precision Defines the Era of Computing</div>
+        </div>
+      </div>
+
+      <!-- ===== Transitions (cyan veil wipes) — track-index 5, on top of scenes ===== -->
+      <div id="t1" class="veil clip" data-start="17.6" data-duration="0.8" data-track-index="5"></div>
+      <div id="t1l" class="veil-line clip" data-start="17.6" data-duration="0.8" data-track-index="6"></div>
+      <div id="t2" class="veil clip" data-start="34.6" data-duration="0.8" data-track-index="5"></div>
+      <div id="t2l" class="veil-line clip" data-start="34.6" data-duration="0.8" data-track-index="6"></div>
+      <div id="t3" class="veil clip" data-start="59.6" data-duration="0.8" data-track-index="5"></div>
+      <div id="t3l" class="veil-line clip" data-start="59.6" data-duration="0.8" data-track-index="6"></div>
+      <div id="t4" class="veil clip" data-start="89.6" data-duration="0.8" data-track-index="5"></div>
+      <div id="t4l" class="veil-line clip" data-start="89.6" data-duration="0.8" data-track-index="6"></div>
+      <div id="t5" class="veil clip" data-start="119.6" data-duration="0.8" data-track-index="5"></div>
+      <div id="t5l" class="veil-line clip" data-start="119.6" data-duration="0.8" data-track-index="6"></div>
+      <div id="t6" class="veil clip" data-start="149.6" data-duration="0.8" data-track-index="5"></div>
+      <div id="t6l" class="veil-line clip" data-start="149.6" data-duration="0.8" data-track-index="6"></div>
+      <div id="t7" class="veil clip" data-start="179.6" data-duration="0.8" data-track-index="5"></div>
+      <div id="t7l" class="veil-line clip" data-start="179.6" data-duration="0.8" data-track-index="6"></div>
+      <div id="t8" class="veil clip" data-start="204.6" data-duration="0.8" data-track-index="5"></div>
+      <div id="t8l" class="veil-line clip" data-start="204.6" data-duration="0.8" data-track-index="6"></div>
+
+      <!-- Build s1 grid dots and s3 die grid via DOM -->
+      <script>
+        (function buildStaticGrids() {
+          const grid = document.getElementById("s1-grid");
+          if (grid && !grid.childElementCount) {
+            const cols = 24, rows = 14;
+            const heroCol = 14, heroRow = 7;
+            for (let r = 0; r < rows; r++) {
+              for (let c = 0; c < cols; c++) {
+                const d = document.createElement("div");
+                d.className = "grid-dot" + (r === heroRow && c === heroCol ? " hero-dot" : "");
+                d.dataset.r = r; d.dataset.c = c;
+                grid.appendChild(d);
+              }
+            }
+          }
+          const dies = document.getElementById("s3-dies");
+          if (dies && !dies.childElementCount) {
+            const ns = "http://www.w3.org/2000/svg";
+            const cx = 380, cy = 380, R = 340, S = 40;
+            for (let y = -8; y <= 8; y++) {
+              for (let x = -8; x <= 8; x++) {
+                const px = cx + x * S, py = cy + y * S;
+                const dist = Math.sqrt((px - cx) * (px - cx) + (py - cy) * (py - cy));
+                if (dist > R - S * 0.7) continue;
+                const rect = document.createElementNS(ns, "rect");
+                rect.setAttribute("x", px - S / 2 + 2);
+                rect.setAttribute("y", py - S / 2 + 2);
+                rect.setAttribute("width", S - 4);
+                rect.setAttribute("height", S - 4);
+                rect.setAttribute("fill", "none");
+                rect.setAttribute("stroke", "#2A3A55");
+                rect.setAttribute("stroke-width", "1");
+                dies.appendChild(rect);
+              }
+            }
+          }
+        })();
+      </script>
+
+      <script src="node_modules/gsap/dist/gsap.min.js"></script>
+      <script>
+        window.__timelines = window.__timelines || {};
+        const tl = gsap.timeline({ paused: true });
+
+        // ===== HUD: scene + timecode ticker via stepped state changes =====
+        const sceneLabels = [
+          { t: 0,   label: "S01 — 起｜時代命題" },
+          { t: 18,  label: "S02 — 命題凝結" },
+          { t: 35,  label: "S03 — 進入晶圓" },
+          { t: 60,  label: "S04 — 探針卡解剖" },
+          { t: 90,  label: "S05 — All in House" },
+          { t: 120, label: "S06 — AI 驅動核心" },
+          { t: 150, label: "S07 — ESG 與傳承" },
+          { t: 180, label: "S08 — 全球測試網" },
+          { t: 205, label: "S09 — 品牌收束" },
+        ];
+        sceneLabels.forEach((s) => {
+          tl.set("#hud-scene", { textContent: s.label }, s.t);
+        });
+        // Timecode ticker — every 1s set the textContent
+        for (let i = 0; i <= 220; i++) {
+          const mm = String(Math.floor(i / 60)).padStart(2, "0");
+          const ss = String(i % 60).padStart(2, "0");
+          tl.set("#hud-tc", { textContent: `${mm}:${ss} / 03:40` }, i);
+        }
+
+        // ===== S01 (0–18) =====
+        // City grid: dots fade in randomly (seeded), hero dot pulses
+        const dots = document.querySelectorAll("#s1-grid .grid-dot:not(.hero-dot)");
+        // Seeded shuffle for determinism (mulberry32)
+        function mul32(a) { return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+        const rng = mul32(20260522);
+        const dotsArr = Array.from(dots).map((el) => ({ el, k: rng() }));
+        dotsArr.sort((a, b) => a.k - b.k);
+        dotsArr.forEach((d, i) => {
+          tl.to(d.el, { opacity: 0.7, duration: 0.4, ease: "power1.out" }, 0.4 + i * 0.012);
+        });
+        tl.from("#s1-eb",   { y: 30, opacity: 0, duration: 0.6, ease: "power3.out" }, 5.0);
+        tl.from("#s1-hl",   { y: 60, opacity: 0, duration: 0.9, ease: "expo.out" },   5.3);
+        tl.from("#s1-vo",   { y: 24, opacity: 0, duration: 0.7, ease: "power2.out" }, 6.5);
+        // Hero dot pulse — 4 finite pulses
+        const heroDot = document.querySelector("#s1-grid .hero-dot");
+        if (heroDot) {
+          tl.from(heroDot, { scale: 0, opacity: 0, duration: 0.5, ease: "back.out(2)", transformOrigin: "50% 50%" }, 7.0);
+          for (let i = 0; i < 4; i++) {
+            tl.to(heroDot, { scale: 1.6, duration: 0.4, ease: "sine.inOut", transformOrigin: "50% 50%" }, 8 + i * 1.6);
+            tl.to(heroDot, { scale: 1.0, duration: 0.4, ease: "sine.inOut", transformOrigin: "50% 50%" }, 8.4 + i * 1.6);
+          }
+        }
+
+        // ===== T1 (17.6–18.4) =====
+        tl.fromTo("#t1l", { left: "-10px", opacity: 1 }, { left: "1920px", duration: 0.8, ease: "power2.inOut" }, 17.6);
+        tl.to("#t1", { opacity: 1, duration: 0.4, ease: "power2.in" }, 17.6);
+        tl.to("#t1", { opacity: 0, duration: 0.4, ease: "power2.out" }, 18.0);
+
+        // ===== S02 (18–35) =====
+        tl.from("#s2-chip",  { scale: 0.6, opacity: 0, duration: 0.7, ease: "expo.out", transformOrigin: "50% 50%" }, 18.5);
+        tl.from("#s2-pad",   { scale: 0,   opacity: 0, duration: 0.5, ease: "back.out(2)", transformOrigin: "50% 50%" }, 19.2);
+        tl.from("#s2-probe", { y: -480,    opacity: 0, duration: 1.6, ease: "power3.inOut" }, 19.8);
+        tl.from("#s2-probe-label", { x: -40, opacity: 0, duration: 0.5, ease: "power2.out" }, 22.0);
+        // Hold + tiny breathing on probe
+        tl.to("#s2-probe", { y: 4, duration: 1.4, ease: "sine.inOut", yoyo: true, repeat: 4 }, 22.5);
+        tl.from("#s2-vo", { y: 24, opacity: 0, duration: 0.7, ease: "power2.out" }, 23.5);
+
+        // ===== T2 =====
+        tl.fromTo("#t2l", { left: "-10px", opacity: 1 }, { left: "1920px", duration: 0.8, ease: "power2.inOut" }, 34.6);
+        tl.to("#t2", { opacity: 1, duration: 0.4, ease: "power2.in" }, 34.6);
+        tl.to("#t2", { opacity: 0, duration: 0.4, ease: "power2.out" }, 35.0);
+
+        // ===== S03 (35–60) =====
+        tl.from("#s3-wafer", { scale: 0.85, opacity: 0, duration: 1.2, ease: "expo.out", transformOrigin: "50% 50%" }, 35.5);
+        tl.to("#s3-target", { opacity: 1, duration: 0.4, ease: "power2.out" }, 38.5);
+        tl.to("#s3-callout-line", { opacity: 1, duration: 0.6, ease: "power2.out" }, 39.0);
+        tl.from("#s3-callout", { x: 40, opacity: 0, duration: 0.7, ease: "power3.out" }, 39.2);
+        tl.from("#s3-vo", { y: 24, opacity: 0, duration: 0.7, ease: "power2.out" }, 41.0);
+        // breath
+        tl.to("#s3-target", { scale: 1.4, duration: 1.0, ease: "sine.inOut", yoyo: true, repeat: 6, transformOrigin: "50% 50%" }, 42.0);
+
+        // ===== T3 =====
+        tl.fromTo("#t3l", { left: "-10px", opacity: 1 }, { left: "1920px", duration: 0.8, ease: "power2.inOut" }, 59.6);
+        tl.to("#t3", { opacity: 1, duration: 0.4, ease: "power2.in" }, 59.6);
+        tl.to("#t3", { opacity: 0, duration: 0.4, ease: "power2.out" }, 60.0);
+
+        // ===== S04 (60–90) Exploded layers =====
+        tl.from("#s4-l1", { y: -120, opacity: 0, duration: 0.9, ease: "expo.out" }, 60.6);
+        tl.from("#s4-l2", { y: 0,    opacity: 0, duration: 0.9, ease: "power3.out" }, 61.0);
+        tl.from("#s4-l3", { y: 120,  opacity: 0, duration: 0.9, ease: "expo.out" }, 61.4);
+        tl.to("#s4-sig1", { opacity: 1, duration: 0.4, ease: "power1.out" }, 63.5);
+        tl.fromTo("#s4-sig1", { width: 0 }, { width: 280, duration: 0.8, ease: "power2.out" }, 63.5);
+        tl.to("#s4-sig2", { opacity: 1, duration: 0.4, ease: "power1.out" }, 64.0);
+        tl.fromTo("#s4-sig2", { width: 0 }, { width: 360, duration: 0.9, ease: "power2.out" }, 64.0);
+        tl.to("#s4-sig3", { opacity: 1, duration: 0.4, ease: "power1.out" }, 64.5);
+        tl.fromTo("#s4-sig3", { width: 0 }, { width: 220, duration: 0.7, ease: "power2.out" }, 64.5);
+        tl.from("#s4-vo", { y: 24, opacity: 0, duration: 0.7, ease: "power2.out" }, 66.0);
+
+        // ===== T4 =====
+        tl.fromTo("#t4l", { left: "-10px", opacity: 1 }, { left: "1920px", duration: 0.8, ease: "power2.inOut" }, 89.6);
+        tl.to("#t4", { opacity: 1, duration: 0.4, ease: "power2.in" }, 89.6);
+        tl.to("#t4", { opacity: 0, duration: 0.4, ease: "power2.out" }, 90.0);
+
+        // ===== S05 (90–120) Matrix =====
+        const cells = document.querySelectorAll("#s5-matrix .cell");
+        cells.forEach((c, i) => {
+          tl.fromTo(c, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 90.5 + i * 0.12);
+        });
+        tl.to("#s5-ar47", { opacity: 1, duration: 0.6, ease: "power2.out" }, 92.2);
+        tl.from("#s5-ar47 .value", { scale: 0.6, opacity: 0, duration: 0.9, ease: "expo.out", transformOrigin: "50% 50%" }, 92.4);
+        tl.from("#s5-ar47 .label", { x: 40, opacity: 0, duration: 0.5, ease: "power2.out" }, 92.8);
+        tl.from("#s5-ar47 .unit", { y: 20, opacity: 0, duration: 0.5, ease: "power2.out" }, 93.2);
+        tl.from("#s5-vo", { y: 24, opacity: 0, duration: 0.7, ease: "power2.out" }, 95.0);
+
+        // ===== T5 =====
+        tl.fromTo("#t5l", { left: "-10px", opacity: 1 }, { left: "1920px", duration: 0.8, ease: "power2.inOut" }, 119.6);
+        tl.to("#t5", { opacity: 1, duration: 0.4, ease: "power2.in" }, 119.6);
+        tl.to("#t5", { opacity: 0, duration: 0.4, ease: "power2.out" }, 120.0);
+
+        // ===== S06 (120–150) AI core — peak =====
+        tl.fromTo("#s6-c1", { x: -200, opacity: 0 }, { x: 0, opacity: 1, duration: 0.8, ease: "expo.out" }, 120.6);
+        tl.fromTo("#s6-c2", { x: -200, opacity: 0 }, { x: 0, opacity: 1, duration: 0.8, ease: "expo.out" }, 120.9);
+        tl.fromTo("#s6-c3", { x: -200, opacity: 0 }, { x: 0, opacity: 1, duration: 0.8, ease: "expo.out" }, 121.2);
+        tl.fromTo("#s6-core", { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.0, ease: "back.out(1.6)", transformOrigin: "50% 50%" }, 122.0);
+        tl.fromTo("#s6-m1", { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.7, ease: "power2.out", transformOrigin: "0% 50%" }, 122.6);
+        tl.fromTo("#s6-m2", { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.7, ease: "power2.out", transformOrigin: "0% 50%" }, 122.8);
+        tl.fromTo("#s6-m3", { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.7, ease: "power2.out", transformOrigin: "0% 50%" }, 123.0);
+        // Core breathing pulse — 8 cycles
+        tl.to("#s6-core", { scale: 1.08, duration: 1.0, ease: "sine.inOut", yoyo: true, repeat: 8, transformOrigin: "50% 50%" }, 124.0);
+        // Curve panel + red→green color shift
+        tl.to("#s6-curve", { opacity: 1, duration: 0.6, ease: "power2.out" }, 128.0);
+        tl.fromTo("#s6-curve-path", { attr: { stroke: "#E5383B" } }, { attr: { stroke: "#2EC4B6" }, duration: 2.5, ease: "power2.inOut" }, 130.0);
+        tl.fromTo("#s6-curve-path", { attr: { d: "M 0 70 L 30 60 L 60 30 L 90 8 L 120 35 L 150 50 L 200 60 L 250 66 L 350 68" } },
+                                    { attr: { d: "M 0 68 L 30 67 L 60 66 L 90 66 L 120 67 L 150 67 L 200 68 L 250 68 L 350 68" }, duration: 2.5, ease: "power2.inOut" }, 130.0);
+        tl.from("#s6-vo", { y: 24, opacity: 0, duration: 0.7, ease: "power2.out" }, 126.0);
+
+        // ===== T6 =====
+        tl.fromTo("#t6l", { left: "-10px", opacity: 1 }, { left: "1920px", duration: 0.8, ease: "power2.inOut" }, 149.6);
+        tl.to("#t6", { opacity: 1, duration: 0.4, ease: "power2.in" }, 149.6);
+        tl.to("#t6", { opacity: 0, duration: 0.4, ease: "power2.out" }, 150.0);
+
+        // ===== S07 (150–180) ESG =====
+        tl.fromTo("#s7-n1", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 150.6);
+        tl.fromTo("#s7-a1", { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.5, ease: "power2.out", transformOrigin: "0% 50%" }, 151.2);
+        tl.fromTo("#s7-n2", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 151.4);
+        tl.fromTo("#s7-a2", { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.5, ease: "power2.out", transformOrigin: "0% 50%" }, 152.0);
+        tl.fromTo("#s7-n3", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 152.2);
+
+        tl.to("#s7-pipe", { opacity: 1, duration: 0.6, ease: "power2.out" }, 154.5);
+        tl.from("#s7-pipe", { y: 30, duration: 0.7, ease: "power3.out" }, 154.5);
+        const steps = ["#s7-st1", "#s7-sp1", "#s7-st2", "#s7-sp2", "#s7-st3", "#s7-sp3", "#s7-st4"];
+        steps.forEach((s, i) => {
+          tl.to(s, { opacity: 1, duration: 0.4, ease: "power2.out" }, 155.2 + i * 0.35);
+        });
+        tl.from("#s7-vo", { y: 24, opacity: 0, duration: 0.7, ease: "power2.out" }, 158.0);
+
+        // ===== T7 =====
+        tl.fromTo("#t7l", { left: "-10px", opacity: 1 }, { left: "1920px", duration: 0.8, ease: "power2.inOut" }, 179.6);
+        tl.to("#t7", { opacity: 1, duration: 0.4, ease: "power2.in" }, 179.6);
+        tl.to("#t7", { opacity: 0, duration: 0.4, ease: "power2.out" }, 180.0);
+
+        // ===== S08 (180–205) Global mesh =====
+        const cities = [
+          { dot: "#s8-pj", label: "#s8-pj-l", arc: null,        t: 180.8 },
+          { dot: "#s8-hc", label: "#s8-hc-l", arc: "#s8-arc-4", t: 181.6 },
+          { dot: "#s8-kh", label: "#s8-kh-l", arc: "#s8-arc-5", t: 182.2 },
+          { dot: "#s8-sc", label: "#s8-sc-l", arc: "#s8-arc-2", t: 183.0 },
+          { dot: "#s8-tk", label: "#s8-tk-l", arc: "#s8-arc-1", t: 183.8 },
+          { dot: "#s8-sh", label: "#s8-sh-l", arc: "#s8-arc-3", t: 184.6 },
+        ];
+        cities.forEach((c) => {
+          tl.fromTo(c.dot,   { scale: 0,    opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(2.2)", transformOrigin: "50% 50%" }, c.t);
+          tl.fromTo(c.label, { y: 30,       opacity: 0 }, { y: 18,    opacity: 1, duration: 0.6, ease: "power3.out" }, c.t + 0.2);
+          if (c.arc) {
+            tl.fromTo(c.arc, { opacity: 0, strokeDasharray: "400 400", strokeDashoffset: 400 },
+                              { opacity: 1, strokeDashoffset: 0, duration: 1.0, ease: "power2.inOut" }, c.t + 0.3);
+          }
+        });
+        // Steady ambient pulse on Pingjen HQ
+        tl.to("#s8-pj", { scale: 1.5, duration: 1.4, ease: "sine.inOut", yoyo: true, repeat: 8, transformOrigin: "50% 50%" }, 188.0);
+        tl.from("#s8-vo", { y: 24, opacity: 0, duration: 0.7, ease: "power2.out" }, 188.5);
+
+        // ===== T8 =====
+        tl.fromTo("#t8l", { left: "-10px", opacity: 1 }, { left: "1920px", duration: 0.8, ease: "power2.inOut" }, 204.6);
+        tl.to("#t8", { opacity: 1, duration: 0.4, ease: "power2.in" }, 204.6);
+        tl.to("#t8", { opacity: 0, duration: 0.4, ease: "power2.out" }, 205.0);
+
+        // ===== S09 (205–220) Brand close =====
+        tl.to("#s9-probe", { opacity: 1, duration: 0.6, ease: "power2.out" }, 205.6);
+        tl.from("#s9-probe", { y: -40, duration: 0.9, ease: "power3.out" }, 205.6);
+        tl.to("#s9-arc", { opacity: 1, duration: 1.0, ease: "power2.out" }, 207.0);
+        tl.fromTo("#s9-arc", { scaleX: 0 }, { scaleX: 1, duration: 1.2, ease: "expo.out", transformOrigin: "50% 50%" }, 207.0);
+        tl.to("#s9-logo", { opacity: 1, duration: 0.8, ease: "power2.out" }, 208.4);
+        tl.from("#s9-logo", { y: 30, duration: 0.9, ease: "expo.out" }, 208.4);
+        tl.to("#s9-slogan", { opacity: 1, duration: 0.7, ease: "power2.out" }, 209.6);
+        tl.from("#s9-slogan", { y: 20, duration: 0.7, ease: "power2.out" }, 209.6);
+        tl.to("#s9-slogan-en", { opacity: 1, duration: 0.7, ease: "power2.out" }, 210.4);
+
+        // Final scene only — fade out (allowed)
+        tl.to(["#s9-logo", "#s9-slogan", "#s9-slogan-en", "#s9-probe", "#s9-arc"],
+              { opacity: 0, duration: 1.2, ease: "power2.in" }, 218.0);
+
+        window.__timelines["root"] = tl;
+      </script>
+    </div>
+  </body>
+</html>

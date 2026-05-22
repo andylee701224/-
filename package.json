@@ -1,0 +1,19 @@
+{
+  "name": "-",
+  "version": "1.0.0",
+  "description": "儲存相關功能集試驗",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "http://local_proxy@127.0.0.1:46391/git/andylee701224/-"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "gsap": "^3.14.2"
+  }
+}
