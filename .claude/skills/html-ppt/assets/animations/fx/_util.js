@@ -15,9 +15,9 @@
   U.palette = (el) => [
     U.accent(el, '#7c5cff'),
     U.accent2(el, '#22d3ee'),
-    U.css(el, '--ok', '#22c55e'),
+    U.css(el, '--good', '#22c55e'),
     U.css(el, '--warn', '#f59e0b'),
-    U.css(el, '--danger', '#ef4444'),
+    U.css(el, '--bad', '#ef4444'),
   ];
 
   U.canvas = (el) => {

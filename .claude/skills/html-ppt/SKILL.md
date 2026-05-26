@@ -193,8 +193,8 @@ html-ppt/
 
 ## Rendering to PNG
 
-`scripts/render.sh` wraps headless Chrome at
-`/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`. For multi-slide
+`scripts/render.sh` wraps headless Chrome / Chromium (auto-detected on macOS,
+Linux, and Windows; override with `CHROME=/path/to/chrome`). For multi-slide
 capture, runtime.js exposes `#/N` deep-links, and render.sh iterates 1..N.
 
 ```bash

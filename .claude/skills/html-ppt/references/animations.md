@@ -112,7 +112,7 @@ Then drop one of these into any slide:
 
 The container just needs a size — the FX auto-sizes a canvas to fit with
 `ResizeObserver` + DPR correction. Colors read your theme (`--accent`,
-`--accent-2`, `--ok`, `--warn`, `--danger`).
+`--accent-2`, `--good`, `--warn`, `--bad`).
 
 | name | effect | use case | trigger |
 |---|---|---|---|
