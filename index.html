@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Cinematic Short Film · Production OS</title>
+<meta name="description" content="離線單檔互動工具：AI 影視短片製作作業系統。資產庫、分鏡、跨平台提示詞編譯、風險控管、QA 與版本管理。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN SYSTEM — Editorial / Swiss (依設計規格書)
+   ============================================================ */
+:root{
+  --font-serif:"Noto Serif TC","Songti TC","Source Han Serif TC",serif;
+  --font-sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --font-en:"Fraunces",Georgia,serif;
+
+  --fs-kicker:0.78rem;
+  --fs-body:clamp(1rem,0.95rem + 0.3vw,1.125rem);
+  --fs-lead:clamp(1.25rem,1.1rem + 0.6vw,1.5rem);
+  --fs-h3:clamp(1.4rem,1.2rem + 0.8vw,1.875rem);
+  --fs-h2:clamp(2rem,1.5rem + 2vw,3.25rem);
+  --fs-h1:clamp(2.4rem,1.6rem + 3.5vw,4.5rem);
+  --fs-folio:clamp(3rem,2rem + 5vw,7rem);
+
+  --paper:#F4F1EA; --ink:#1A1712; --accent:#E33B16; --accent-2:#1B4D3E;
+  --n-50:#FBF9F4; --n-100:#EFEBE2; --n-300:#D8D2C4; --n-500:#A8A092; --n-700:#5A5447;
+  --surface:var(--n-50);
+  --rule:color-mix(in srgb,var(--ink) 16%,transparent);
+  --muted:var(--n-700);
+
+  --space-1:.25rem;--space-2:.5rem;--space-3:.75rem;--space-4:1rem;--space-6:1.5rem;
+  --space-8:2rem;--space-12:3rem;--space-16:4rem;--space-24:6rem;--space-32:8rem;
+
+  --radius:2px; --rule-w:1px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --ease-out-expo:cubic-bezier(.16,1,.3,1);
+  --dur-fast:160ms;--dur:320ms;--dur-slow:640ms;
+}
+[data-theme="dark"]{
+  --paper:#14110C; --ink:#EFE9DC; --accent:#FF5A36; --accent-2:#7FB59E;
+  --n-50:#1C1813; --n-100:#241F19; --n-300:#3A332A; --n-500:#6B6354; --n-700:#B7AE9C;
+  --surface:#1C1813;
+  --rule:color-mix(in srgb,var(--ink) 18%,transparent);
+  --muted:#B7AE9C;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--font-sans);font-size:var(--fs-body);line-height:1.75;
+  letter-spacing:.01em;-webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+/* 紙張顆粒 */
+.grain::after{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.045;z-index:1;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+a{color:var(--accent);text-decoration:none;
+  background-image:linear-gradient(var(--accent),var(--accent));
+  background-size:0% var(--rule-w);background-repeat:no-repeat;background-position:0 100%;
+  transition:background-size var(--dur) var(--ease)}
+a:hover{background-size:100% var(--rule-w)}
+
+.skip{position:absolute;left:-999px;top:0;background:var(--ink);color:var(--paper);
+  padding:.6rem 1rem;z-index:1000;border-radius:var(--radius)}
+.skip:focus{left:.5rem;top:.5rem}
+
+.mono{font-family:var(--font-mono)}
+.serif{font-family:var(--font-serif)}
+.hairline{height:var(--rule-w);background:var(--rule);border:0;margin:0}
+.accent{color:var(--accent)}
+.accent-2{color:var(--accent-2)}
+
+/* ---------- Masthead ---------- */
+header.masthead{
+  position:relative;z-index:2;padding:var(--space-6) var(--space-6) var(--space-4);
+  border-bottom:var(--rule-w) solid var(--rule);
+  display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-4);flex-wrap:wrap
+}
+.masthead .brand{display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
+.kicker{font-family:var(--font-mono);font-size:var(--fs-kicker);letter-spacing:.16em;
+  text-transform:uppercase;color:var(--muted)}
+.kicker .tick{color:var(--accent)}
+.masthead h1{font-family:var(--font-serif);font-weight:900;line-height:1.05;letter-spacing:-.01em;
+  font-size:clamp(1.5rem,1.1rem + 1.6vw,2.4rem);margin:0}
+.masthead .tools{display:flex;gap:var(--space-2);align-items:center;flex-wrap:wrap}
+.accent-rule{height:2px;background:var(--accent);width:100%;position:relative;z-index:2}
+
+/* ---------- Shell layout ---------- */
+.shell{position:relative;z-index:2;display:grid;grid-template-columns:minmax(180px,232px) 1fr;
+  align-items:start;max-width:1440px;margin:0 auto}
+nav.rail{position:sticky;top:0;align-self:start;padding:var(--space-8) var(--space-4) var(--space-8) var(--space-6);
+  border-right:var(--rule-w) solid var(--rule);min-height:100vh}
+.rail ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-1)}
+.rail button.navitem{
+  width:100%;display:grid;grid-template-columns:2.4rem 1fr;gap:.4rem;align-items:baseline;
+  background:transparent;border:0;border-left:2px solid transparent;cursor:pointer;
+  padding:.5rem .5rem .5rem .6rem;text-align:left;color:var(--ink);min-height:44px;border-radius:0;
+  transition:background var(--dur-fast) var(--ease)}
+.rail button.navitem:hover{background:var(--n-100)}
+.rail .nf{font-family:var(--font-mono);font-size:.8rem;color:var(--muted)}
+.rail .nl{font-family:var(--font-sans);font-size:.95rem;font-weight:500;line-height:1.25}
+.rail .ne{display:block;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--n-500)}
+.rail button.navitem[aria-current="true"]{border-left-color:var(--accent);background:var(--n-100)}
+.rail button.navitem[aria-current="true"] .nf{color:var(--accent)}
+.rail button.navitem[aria-current="true"] .nl{font-weight:700}
+
+main{padding:var(--space-12) var(--space-8) var(--space-32);min-width:0;max-width:64rem}
+
+/* ---------- Module header (folio) ---------- */
+.module{position:relative}
+.mhead{margin-bottom:var(--space-8)}
+.folio{font-family:var(--font-mono);font-weight:700;font-size:var(--fs-folio);line-height:.9;
+  color:transparent;-webkit-text-stroke:1.4px var(--rule);letter-spacing:-.02em;display:block}
+.mhead .ttl{font-family:var(--font-serif);font-weight:900;font-size:var(--fs-h2);line-height:1.05;
+  letter-spacing:-.01em;margin:.2rem 0 .4rem}
+.mhead .sub{color:var(--muted);max-width:42rem;font-size:var(--fs-body)}
+.mhead .en{font-family:var(--font-mono);font-size:var(--fs-kicker);letter-spacing:.16em;
+  text-transform:uppercase;color:var(--accent)}
+
+/* ---------- Prose / lead ---------- */
+.prose{max-width:38rem}
+.lead{font-size:var(--fs-lead);line-height:1.5;border-left:4px solid var(--accent);
+  padding-left:var(--space-4);max-width:40rem}
+
+/* ---------- Forms ---------- */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:var(--space-6)}
+.field{margin-bottom:var(--space-4);min-width:0}
+.field>label,.lbl{display:block;font-family:var(--font-mono);font-size:var(--fs-kicker);
+  letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:var(--space-2)}
+.field .hint{font-size:.78rem;color:var(--n-500);margin-top:.3rem;line-height:1.4}
+input,textarea,select{
+  width:100%;font-family:var(--font-sans);font-size:var(--fs-body);color:var(--ink);
+  background:var(--surface);border:var(--rule-w) solid var(--rule);border-radius:var(--radius);
+  padding:.6rem .75rem;transition:border-color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease)}
+textarea{min-height:5rem;resize:vertical;line-height:1.6}
+select{cursor:pointer}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 26%,transparent)}
+textarea.en,input.en{font-family:var(--font-mono);font-size:.86rem;line-height:1.55;
+  background:color-mix(in srgb,var(--accent-2) 5%,var(--surface))}
+
+/* ---------- Buttons ---------- */
+.btn{font-family:var(--font-mono);font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;
+  padding:.6rem .9rem;border:var(--rule-w) solid var(--ink);background:transparent;color:var(--ink);
+  border-radius:var(--radius);cursor:pointer;display:inline-flex;gap:.45rem;align-items:center;
+  min-height:44px;transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease)}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn svg{width:16px;height:16px;flex:0 0 auto}
+.btn--accent{border-color:var(--accent);color:var(--accent)}
+.btn--accent:hover{background:var(--accent);color:#fff}
+.btn--solid{background:var(--ink);color:var(--paper)}
+.btn--solid:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn--ghost{border-color:var(--rule);color:var(--muted)}
+.btn--ghost:hover{background:var(--n-100);color:var(--ink)}
+.btn--sm{min-height:36px;padding:.35rem .6rem;font-size:.68rem}
+.btn--danger:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.btnrow{display:flex;gap:var(--space-3);flex-wrap:wrap;align-items:center;margin-top:var(--space-4)}
+.iconbtn{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:36px;
+  padding:.3rem .5rem;border:var(--rule-w) solid var(--rule);background:transparent;color:var(--muted);
+  border-radius:var(--radius);cursor:pointer;font-family:var(--font-mono);font-size:.68rem;gap:.35rem;
+  transition:all var(--dur-fast) var(--ease)}
+.iconbtn:hover{border-color:var(--ink);color:var(--ink)}
+.iconbtn svg{width:15px;height:15px}
+
+/* ---------- Chips ---------- */
+.chips{display:flex;gap:var(--space-2);flex-wrap:wrap}
+.chip{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.06em;padding:.35rem .6rem;
+  border:var(--rule-w) solid var(--rule);border-radius:var(--radius);background:transparent;
+  color:var(--muted);cursor:pointer;min-height:36px;transition:all var(--dur-fast) var(--ease)}
+.chip:hover{border-color:var(--ink);color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--accent-2);border-color:var(--accent-2);color:#fff}
+
+/* ---------- Ledger (帳目式列表，非卡片) ---------- */
+.ledger{border-top:var(--rule-w) solid var(--rule);margin-top:var(--space-6)}
+.lrow{display:grid;grid-template-columns:auto 1fr auto;gap:var(--space-4);align-items:center;
+  padding:var(--space-3) var(--space-2);border-bottom:var(--rule-w) solid var(--rule);
+  cursor:pointer;transition:background var(--dur-fast) var(--ease)}
+.lrow:hover{background:var(--n-100)}
+.lrow[aria-selected="true"]{background:var(--n-100);box-shadow:inset 3px 0 0 var(--accent)}
+.lrow .code{font-family:var(--font-mono);font-size:.8rem;color:var(--accent-2);white-space:nowrap}
+.lrow .nm{font-family:var(--font-serif);font-weight:700;font-size:1.05rem;line-height:1.2}
+.lrow .meta{font-family:var(--font-mono);font-size:.68rem;color:var(--n-500);text-transform:uppercase;letter-spacing:.08em}
+.lrow .rgt{display:flex;gap:var(--space-2);align-items:center}
+.tag{font-family:var(--font-mono);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;
+  padding:.15rem .4rem;border:var(--rule-w) solid var(--rule);color:var(--muted);border-radius:var(--radius)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.dot--risk{background:var(--accent)} .dot--ok{background:var(--accent-2)}
+
+/* ---------- Editor panel ---------- */
+.editor{border:var(--rule-w) solid var(--rule);border-top:3px solid var(--accent);
+  padding:var(--space-6);margin-top:var(--space-6);background:color-mix(in srgb,var(--n-50) 60%,transparent)}
+.editor h3{font-family:var(--font-serif);font-weight:700;font-size:var(--fs-h3);margin:0 0 var(--space-4)}
+
+/* ---------- Prompt output block ---------- */
+.promptblk{margin:var(--space-4) 0;border:var(--rule-w) solid var(--rule);border-radius:var(--radius);overflow:hidden}
+.promptblk .ph{display:flex;justify-content:space-between;align-items:center;gap:var(--space-2);
+  padding:.5rem .75rem;background:var(--n-100);border-bottom:var(--rule-w) solid var(--rule)}
+.promptblk .ph .lbl{margin:0}
+.promptblk pre{margin:0;padding:.85rem;font-family:var(--font-mono);font-size:.82rem;line-height:1.6;
+  white-space:pre-wrap;word-break:break-word;color:var(--ink);background:color-mix(in srgb,var(--accent-2) 4%,var(--surface))}
+
+/* ---------- Thesis band (滿版出血) ---------- */
+.band{margin:var(--space-12) calc(-1*var(--space-8));padding:var(--space-12) var(--space-8);
+  background:var(--surface);border-top:var(--rule-w) solid var(--rule);border-bottom:var(--rule-w) solid var(--rule)}
+.band .pull{font-family:var(--font-serif);font-weight:700;font-size:var(--fs-h3);line-height:1.35;max-width:46rem}
+
+/* ---------- Stat figure ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:var(--space-6);
+  border-top:var(--rule-w) solid var(--rule);padding-top:var(--space-6)}
+.stat .num{font-family:var(--font-mono);font-weight:700;font-size:clamp(2rem,1.4rem + 2.4vw,3.4rem);
+  line-height:1;letter-spacing:-.02em}
+.stat .num.k{color:var(--accent)}
+.stat .cap{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);margin-top:var(--space-2)}
+
+/* ---------- QA / Risk rows ---------- */
+.qarow{display:grid;grid-template-columns:24px 1fr auto;gap:var(--space-3);align-items:start;
+  padding:var(--space-3) var(--space-1);border-bottom:var(--rule-w) solid var(--rule)}
+.qarow .ic{margin-top:.15rem}
+.qarow .ic svg{width:18px;height:18px}
+.qarow.pass .ic{color:var(--accent-2)} .qarow.warn .ic{color:#B8860B} .qarow.fail .ic{color:var(--accent)}
+.qarow .det{font-size:.85rem;color:var(--muted);margin-top:.15rem}
+.qarow .st{font-family:var(--font-mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase}
+
+/* ---------- Tree (能力/工作流) ---------- */
+.flow{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin-top:var(--space-4)}
+.flow .node{font-family:var(--font-mono);font-size:.74rem;padding:.4rem .6rem;
+  border:var(--rule-w) solid var(--accent-2);color:var(--accent-2);border-radius:var(--radius)}
+.flow .arr{color:var(--accent);font-family:var(--font-mono)}
+
+/* ---------- Margin note (存疑邊註) ---------- */
+.note{border:var(--rule-w) dashed var(--rule);padding:var(--space-4);font-size:.85rem;color:var(--muted);
+  border-radius:var(--radius);margin:var(--space-4) 0}
+.note .lbl{margin-bottom:var(--space-2)}
+
+/* ---------- Toast ---------- */
+.toast{position:fixed;left:50%;bottom:var(--space-8);transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:var(--paper);font-family:var(--font-mono);font-size:.78rem;letter-spacing:.04em;
+  padding:.7rem 1.1rem;border-radius:var(--radius);z-index:1000;opacity:0;pointer-events:none;
+  transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- Empty / ready ---------- */
+.ready{max-width:44rem}
+.ready p{font-size:var(--fs-lead);line-height:1.55}
+
+/* ---------- Reveal animation ---------- */
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.reveal{opacity:0;animation:rise var(--dur-slow) var(--ease-out-expo) forwards}
+.reveal:nth-child(1){animation-delay:.04s}.reveal:nth-child(2){animation-delay:.1s}
+.reveal:nth-child(3){animation-delay:.16s}.reveal:nth-child(4){animation-delay:.22s}
+.reveal:nth-child(5){animation-delay:.28s}.reveal:nth-child(6){animation-delay:.34s}
+
+/* ---------- Mobile menu toggle ---------- */
+.menutoggle{display:none}
+
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr}
+  nav.rail{position:sticky;top:0;min-height:0;border-right:0;border-bottom:var(--rule-w) solid var(--rule);
+    padding:var(--space-3) var(--space-4);background:var(--paper);z-index:5}
+  .rail ol{flex-direction:row;overflow-x:auto;gap:var(--space-1);scrollbar-width:thin}
+  .rail button.navitem{grid-template-columns:1fr;border-left:0;border-bottom:2px solid transparent;
+    min-width:max-content;padding:.4rem .7rem;gap:.1rem}
+  .rail button.navitem[aria-current="true"]{border-left:0;border-bottom-color:var(--accent)}
+  .rail .ne{display:none}
+  main{padding:var(--space-8) var(--space-4) var(--space-24)}
+  .band{margin-left:calc(-1*var(--space-4));margin-right:calc(-1*var(--space-4));
+    padding-left:var(--space-4);padding-right:var(--space-4)}
+}
+@media (prefers-reduced-motion:reduce){
+  *{scroll-behavior:auto!important}
+  .reveal{animation:none;opacity:1}
+  a,.btn,.chip,.lrow,.navitem,.iconbtn{transition:none}
+}
+</style>
+</head>
+<body class="grain">
+<a href="#view" class="skip">跳到主要內容</a>
+
+<header class="masthead">
+  <div class="brand">
+    <span class="kicker"><span class="tick">●</span> AI CINEMATIC SHORT FILM · PRODUCTION OS</span>
+    <h1 id="projTitleDisplay">未命名專案</h1>
+  </div>
+  <div class="tools">
+    <span class="tag" id="modeBadge">MODE — STAGED</span>
+    <span class="tag" id="verBadge">v0.1.0</span>
+    <button class="iconbtn" id="themeBtn" aria-label="切換深淺色主題" title="切換深淺色"></button>
+    <button class="btn btn--ghost btn--sm" data-action="new-project" aria-label="開新專案">新專案</button>
+  </div>
+</header>
+<div class="accent-rule" aria-hidden="true"></div>
+
+<div class="shell">
+  <nav class="rail" aria-label="製作流程導覽">
+    <ol id="railList"></ol>
+  </nav>
+  <main id="view" tabindex="-1"></main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   ICONS (SVG，不用 emoji 當 UI 圖示)
+   ============================================================ */
+const SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+const ICON={
+  copy:SVG+'<rect x="9" y="9" width="11" height="11" rx="1.5"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>',
+  plus:SVG+'<path d="M12 5v14M5 12h14"/></svg>',
+  trash:SVG+'<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V6"/></svg>',
+  download:SVG+'<path d="M12 3v12m0 0 4-4m-4 4-4-4M4 21h16"/></svg>',
+  upload:SVG+'<path d="M12 21V9m0 0 4 4m-4-4-4 4M4 3h16"/></svg>',
+  check:SVG+'<path d="M20 6 9 17l-5-5"/></svg>',
+  alert:SVG+'<path d="m12 3 9 16H3z"/><path d="M12 10v4M12 16h.01"/></svg>',
+  warn:SVG+'<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>',
+  wand:SVG+'<path d="M15 4V2M15 10V8M12 7h2M16 7h2M5 19l9-9M6 5l1 1M19 14l1 1"/><path d="M9 12 3 18a1.5 1.5 0 0 0 2 2l6-6z"/></svg>',
+  sun:SVG+'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/></svg>',
+  moon:SVG+'<path d="M21 12.5A8.5 8.5 0 1 1 11.5 3 6.5 6.5 0 0 0 21 12.5z"/></svg>',
+  save:SVG+'<path d="M5 4h11l3 3v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/><path d="M8 4v5h7M8 21v-6h8v6"/></svg>'
+};
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const STORAGE_KEY='scfp_os_state_v1';
+const PLATFORMS_IMAGE=['midjourney','stable_diffusion','dalle'];
+const PLATFORMS_VIDEO=['runway','kling','hailuo','sora','veo'];
+const ASSET_CLASSES={character:'角色 Character',creature:'怪物/生物 Creature',scene:'場景 Scene',prop:'道具/載具 Prop',fx:'特效 FX'};
+const CLASS_PREFIX={character:'CHAR',creature:'CRTR',scene:'SCN',prop:'PROP',fx:'FX'};
+
+const NEG_BASE='no text, words, letters, watermark, signature';
+const NEG_BY_CLASS={
+  character:'no anime style, no chibi, no cartoonish proportions, no extra limbs, no malformed hands, no wrong fingers, no deformed face, no duplicate body, no inconsistent clothing',
+  creature:'no cute design, no toy-like texture, no low-threat appearance, no soft plush look, no simplified anatomy',
+  scene:'no overly clean environment, no empty background, no flat low-detail surface, no unrealistic lighting, no inconsistent scale',
+  prop:'no warped geometry, no unreadable fake text, no melted edges, no floating disconnected parts',
+  fx:'no flat opacity, no frozen static look, no muddy colors, no low dynamic range, no plastic CGI look'
+};
+const RISK_KEYWORDS=[
+  {re:/(nike|adidas|apple|disney|marvel|coca[- ]?cola|starbucks|gucci|louis vuitton|商標|品牌|logo)/i,type:'商標 / 品牌',mit:'改為原創虛構品牌與標誌，移除可辨識 logo。'},
+  {re:/(real person|celebrity|名人|真實人物|總統|明星|藝人)/i,type:'真實人物肖像',mit:'改為原創虛構角色，避免指名真實人物的臉部特徵。'},
+  {re:/(child|kid|minor|未成年|小孩|兒童|少女|少年)/i,type:'未成年人呈現',mit:'明確設定為成年角色或非寫實風格，避免任何敏感情境。'},
+  {re:/(blood|gore|dismember|血腥|斷肢|屍體|內臟)/i,type:'血腥 / 極端暴力',mit:'以暗示、剪影或環境線索取代直接血腥畫面，降低審核風險。'},
+  {re:/(nud|naked|裸|情色|性)/i,type:'裸露 / 成人內容',mit:'改為著裝、藝術化處理，符合平台社群規範。'},
+];
+
+function newState(){
+  return {
+    meta:{version:'v0.1.0',created:Date.now(),updated:Date.now()},
+    project:{title:'',logline:'',world:'',genre:'',tone:'',audience:'',language:'繁體中文',
+      platforms:[],duration:'',aspect:'16:9',mode:'staged'},
+    bible:{overallStyle:'',palette:'',lens:'',lighting:'',renderStyle:'',era:'',mood:'',references:''},
+    assets:[],
+    storyboard:[],
+    marketing:{thumbnailPrompt:'',titleOptions:[],description:'',tags:[]},
+    risks:[],
+    qa:{lastRun:null,results:[]},
+    changelog:[]
+  };
+}
+let state=loadState();
+let selectedAsset=null, selectedShot=null, selectedRisk=null;
+let compiler={kind:'image',platform:'midjourney',sourceType:'asset',sourceId:null};
+
+function loadState(){
+  try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){const s=JSON.parse(raw);if(s&&s.project)return migrate(s);}}catch(e){}
+  return newState();
+}
+function migrate(s){const d=newState();return Object.assign(d,s,{meta:Object.assign(d.meta,s.meta||{}),project:Object.assign(d.project,s.project||{}),bible:Object.assign(d.bible,s.bible||{}),marketing:Object.assign(d.marketing,s.marketing||{}),qa:Object.assign(d.qa,s.qa||{})});}
+function save(){state.meta.updated=Date.now();try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){}updateBadges();}
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function esc(s){return (s==null?'':String(s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function setPath(o,p,v){const k=p.split('.');let c=o;for(let i=0;i<k.length-1;i++)c=c[k[i]];c[k[k.length-1]]=v;}
+function getPath(o,p){return p.split('.').reduce((a,k)=>a==null?undefined:a[k],o);}
+function uid(){return Math.random().toString(36).slice(2,9);}
+function hasCJK(s){return /[㐀-鿿豈-﫿぀-ヿ가-힯]/.test(s||'');}
+function nextCode(cls){const pre=CLASS_PREFIX[cls]||'AST';const n=state.assets.filter(a=>a.class===cls).length+1;return pre+'_'+String(n).padStart(3,'0');}
+function shotCode(){return 'SHOT_'+String(state.storyboard.length+1).padStart(3,'0');}
+function isEmptyProject(){return !state.project.title && state.assets.length===0 && state.storyboard.length===0;}
+
+let toastT;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1800);}
+async function copyText(txt){
+  if(!txt){toast('沒有可複製內容');return;}
+  try{await navigator.clipboard.writeText(txt);toast('已複製到剪貼簿');}
+  catch(e){
+    const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.focus();ta.select();
+    try{document.execCommand('copy');toast('已複製到剪貼簿');}catch(_){toast('複製失敗，請手動選取');}
+    ta.remove();
+  }
+}
+function download(name,text,type){
+  const blob=new Blob([text],{type:type||'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function slug(){return (state.project.title||'untitled').trim().replace(/\s+/g,'_').replace(/[^\w\-一-鿿]/g,'').slice(0,40)||'untitled';}
+
+/* ============================================================
+   PROMPT COMPILER (deterministic, offline)
+   ============================================================ */
+function joinParts(arr){return arr.map(s=>(s||'').trim()).filter(Boolean).join(', ');}
+function compilePositive(a){
+  const isChar=a.class==='character'||a.class==='creature';
+  return joinParts([
+    state.bible.overallStyle, a.renderStyle||state.bible.renderStyle,
+    a.fixedFields, a.variableFields, a.dimensions,
+    isChar?'full character reference sheet, front view and side view':'',
+    state.bible.lighting, state.bible.palette, state.bible.lens, state.bible.mood,
+    'cinematic, highly detailed, photorealistic, sharp focus, volumetric lighting, 8k'
+  ]);
+}
+function compileNegative(a){return NEG_BASE+', '+(NEG_BY_CLASS[a.class]||'');}
+function compileVideo(a){
+  return 'Maintain high-fidelity consistency of subject '+(a.code||'subject')+': identical face, hairstyle, outfit and proportions across all frames. '+
+    joinParts([state.bible.overallStyle,a.renderStyle,'cinematic camera movement, natural physical motion, stable temporal coherence, no flicker, no morphing, no warping']);
+}
+function compileConsistency(a){
+  return 'Consistent reference for subject '+(a.code||'asset')+'. Keep identical facial structure, hairstyle, color palette and identifying features ['+(a.fixedFields||'fixed traits')+'] in every shot and angle. Do not alter fixed features; only vary ['+(a.variableFields||'pose, expression, lighting')+'].';
+}
+function negKeywords(neg){return neg.split(',').map(s=>s.trim().replace(/^no\s+/i,'')).filter(Boolean).join(', ');}
+
+function adaptImage(platform,a){
+  const pos=a.positivePrompt||compilePositive(a);
+  const neg=a.negativePrompt||compileNegative(a);
+  const ar=(state.project.aspect||'16:9').replace(/\s/g,'');
+  if(platform==='midjourney') return pos+' --ar '+ar+' --style raw --stylize 250 --v 6 --no '+negKeywords(neg);
+  if(platform==='stable_diffusion') return pos+', (masterpiece:1.2), (best quality:1.2)\n\nNegative prompt: '+neg+'\n\n[Steps 30 · CFG 6.5 · DPM++ 2M Karras · Hires.fix · 附 ControlNet/Reference 固定 '+(a.code||'asset')+' 一致性，可選 character LoRA]';
+  if(platform==='dalle') return 'Create a photorealistic cinematic still: '+pos+'. The image must contain no text, letters, logos or watermark.';
+  return pos;
+}
+function adaptVideo(platform,src){
+  const isShot=src.__shot;
+  const first=isShot?(src.firstFrame||''):'as provided reference image, the established look of '+(src.code||'subject');
+  const last=isShot?(src.lastFrame||''):'';
+  const cam=isShot?(src.cameraMove||''):'';
+  const consist=isShot?shotConsistency(src):compileVideo(src);
+  const style=state.bible.overallStyle;
+  if(platform==='runway'||platform==='kling'||platform==='hailuo'){
+    return 'First frame: '+(first||'establishing shot of the subject')+'.\n'+
+      'Last frame: '+(last||'subject after the action completes, same identity and outfit')+'.\n'+
+      'Motion: natural, physically plausible movement transitioning from the first frame to the last frame.\n'+
+      'Camera: '+(cam||'slow push-in, steady')+'.\n'+
+      'Environment response: lighting, particles and physics react naturally to the motion.\n'+
+      'Consistency: '+consist+'\n'+
+      joinParts([style,'no flicker, no morphing, smooth physical motion']);
+  }
+  if(platform==='sora'||platform==='veo'){
+    return joinParts([style])+'. '+
+      'A continuous cinematic shot. '+
+      'It begins with: '+(first||'the established subject in scene')+'. '+
+      'Over the duration it transitions to: '+(last||'the subject completing the action, identity unchanged')+'. '+
+      'Camera language: '+(cam||'slow deliberate movement with cinematic framing')+'. '+
+      'Temporal stability: '+consist+' Maintain scene continuity, consistent lighting and character fidelity across the full time sequence.';
+  }
+  return consist;
+}
+function shotConsistency(shot){
+  const refs=(shot.assetRefs||[]).map(id=>state.assets.find(a=>a.id===id)).filter(Boolean);
+  if(!refs.length) return 'Keep all subjects identical across frames: same face, outfit and proportions. No morphing.';
+  return refs.map(a=>compileConsistency(a)).join(' ');
+}
+
+/* ============================================================
+   MODULES
+   ============================================================ */
+const MODULES=[
+  {id:'dashboard',folio:'00',label:'總覽',en:'Overview'},
+  {id:'intake',folio:'01',label:'專案設定',en:'Project Intake'},
+  {id:'bible',folio:'02',label:'視覺總綱',en:'Visual Bible'},
+  {id:'assets',folio:'03',label:'資產庫',en:'Asset Library'},
+  {id:'storyboard',folio:'04',label:'分鏡腳本',en:'Storyboard'},
+  {id:'compiler',folio:'05',label:'提示詞編譯',en:'Prompt Compiler'},
+  {id:'marketing',folio:'06',label:'行銷包裝',en:'Marketing'},
+  {id:'qa',folio:'07',label:'品質檢查',en:'Quality Gate'},
+  {id:'risk',folio:'08',label:'風險控管',en:'Risk Register'},
+  {id:'version',folio:'09',label:'版本與升級',en:'Version & Upgrade'},
+  {id:'io',folio:'10',label:'匯出 / 匯入',en:'Export / Import'}
+];
+let current='dashboard';
+
+function renderNav(){
+  const ol=document.getElementById('railList');
+  ol.innerHTML=MODULES.map(m=>(
+    '<li><button class="navitem" data-nav="'+m.id+'" aria-current="'+(m.id===current)+'">'+
+    '<span class="nf">'+m.folio+'</span>'+
+    '<span><span class="nl">'+m.label+'</span><span class="ne">'+m.en+'</span></span>'+
+    '</button></li>'
+  )).join('');
+}
+function mhead(m,sub){
+  return '<div class="mhead reveal"><span class="folio" aria-hidden="true">'+m.folio+'</span>'+
+    '<span class="en">'+m.en+'</span>'+
+    '<h2 class="ttl">'+m.label+'</h2>'+
+    (sub?'<p class="sub">'+sub+'</p>':'')+
+    '<hr class="hairline" style="margin-top:var(--space-4)"></div>';
+}
+function go(id){current=id;selectedAsset=null;selectedShot=null;selectedRisk=null;renderNav();renderView();
+  document.getElementById('view').focus();window.scrollTo({top:0});}
+
+function renderView(){
+  const m=MODULES.find(x=>x.id===current);
+  const v=document.getElementById('view');
+  v.innerHTML='<article class="module">'+mhead(m,VIEWS[m.id].sub)+VIEWS[m.id].body()+'</article>';
+}
+
+function field(label,bind,opts){
+  opts=opts||{};
+  const val=esc(getPath(state,bind)||'');
+  const cls=opts.en?' en':'';
+  const ph=opts.ph?' placeholder="'+esc(opts.ph)+'"':'';
+  const rer=opts.rerender?' data-rerender="1"':'';
+  let input;
+  if(opts.type==='textarea') input='<textarea class="'+cls.trim()+'" data-bind="'+bind+'"'+ph+rer+' rows="'+(opts.rows||3)+'">'+val+'</textarea>';
+  else if(opts.type==='select') input='<select data-bind="'+bind+'"'+rer+'>'+opts.options.map(o=>'<option value="'+esc(o[0])+'"'+(getPath(state,bind)===o[0]?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select>';
+  else input='<input class="'+cls.trim()+'" type="text" data-bind="'+bind+'" value="'+val+'"'+ph+rer+'>';
+  return '<div class="field"><label>'+esc(label)+'</label>'+input+(opts.hint?'<div class="hint">'+esc(opts.hint)+'</div>':'')+'</div>';
+}
+
+/* ---------- 00 Dashboard ---------- */
+function dashboardBody(){
+  if(isEmptyProject()){
+    return '<div class="ready reveal">'+
+      '<p class="lead">系統已就緒。請提供您的專案概念、故事主題、目標平台、預估片長，或新增資產需求。我將依照工業級規格建立全域資產庫並推進完整製作流程。</p>'+
+      '<div class="btnrow"><button class="btn btn--solid" data-nav="intake">'+ICON.plus+'開始專案設定</button>'+
+      '<button class="btn btn--ghost" data-action="load-demo">載入範例專案</button></div>'+
+      '<div class="band"><p class="pull">這不是普通文生圖工具，而是<span class="accent">專案級製作作業系統</span>：資產隔離、跨平台提示詞編譯、風險控管、QA 閉環與版本管理，全部離線運作。</p></div>'+
+      flowDiagram()+
+    '</div>';
+  }
+  const byClass=k=>state.assets.filter(a=>a.class===k).length;
+  const lastQA=state.qa.lastRun?qaSummary():'<span class="mono" style="color:var(--n-500)">尚未執行</span>';
+  const guide=modeGuide();
+  return '<div class="reveal">'+
+    '<p class="lead">'+esc(state.project.logline||'尚未填寫一句話故事概念。')+'</p></div>'+
+    '<div class="stats reveal">'+
+      stat(state.assets.length,'資產總數 ASSETS',true)+
+      stat(byClass('character')+byClass('creature'),'角色/生物 CHARACTERS')+
+      stat(byClass('scene'),'場景 SCENES')+
+      stat(byClass('prop')+byClass('fx'),'道具/特效 PROPS·FX')+
+      stat(state.storyboard.length,'分鏡 SHOTS')+
+      stat(state.risks.length,'風險項 RISKS',state.risks.length>0)+
+    '</div>'+
+    '<div class="grid2" style="margin-top:var(--space-12)">'+
+      '<div class="reveal"><span class="lbl">執行模式 / MODE</span>'+
+        '<p class="mono accent" style="font-size:1.1rem;margin:.2rem 0">'+esc(state.project.mode.toUpperCase())+'</p>'+
+        '<p class="sub">'+guide+'</p></div>'+
+      '<div class="reveal"><span class="lbl">最近 QA / QUALITY GATE</span>'+
+        '<p style="margin:.2rem 0 .6rem">'+lastQA+'</p>'+
+        '<button class="btn btn--accent btn--sm" data-nav="qa">執行品質檢查</button></div>'+
+    '</div>'+
+    '<hr class="hairline" style="margin:var(--space-12) 0 var(--space-8)">'+
+    '<div class="reveal"><span class="lbl">下一步建議 / NEXT STEPS</span><ul style="line-height:1.9;margin-top:var(--space-2)">'+
+      nextSteps().map(s=>'<li>'+s+'</li>').join('')+'</ul></div>';
+}
+function stat(n,cap,k){return '<div class="stat"><div class="num'+(k?' k':'')+'">'+n+'</div><div class="cap">'+cap+'</div></div>';}
+function flowDiagram(){
+  const steps=['資料 Intake','視覺總綱','資產庫','分鏡','圖像 Prompt','影片 Prompt','平台轉譯','行銷','QA','版本'];
+  return '<div class="reveal" style="margin-top:var(--space-8)"><span class="lbl">製作管線 / PIPELINE</span><div class="flow">'+
+    steps.map((s,i)=>'<span class="node">'+s+'</span>'+(i<steps.length-1?'<span class="arr">→</span>':'')).join('')+'</div></div>';
+}
+function modeGuide(){
+  return {
+    staged:'大型專案：每階段完成後輸出確認項，逐步迭代世界觀與多角色。',
+    integrated:'一次到位：在單一流程內補齊概念、資產、分鏡、提示詞與行銷素材。',
+    single_asset:'單一資產：只建立指定角色／場景／道具，但仍填滿完整欄位。',
+    prompt_only:'僅提示詞：建立最低必要資產摘要後，直接輸出可複製英文提示詞。'
+  }[state.project.mode]||'';
+}
+function nextSteps(){
+  const s=[];
+  if(!state.project.title) s.push('到 <strong>01 專案設定</strong> 填入專案名稱與目標平台。');
+  if(!state.bible.overallStyle) s.push('到 <strong>02 視覺總綱</strong> 定義全域風格，提示詞編譯會自動套用。');
+  if(!state.assets.length) s.push('到 <strong>03 資產庫</strong> 新增第一個角色或場景資產。');
+  else if(!state.assets.some(a=>a.positivePrompt)) s.push('在資產編輯器點「編譯英文提示詞」自動產生正/負向提示詞。');
+  if(state.assets.length&&!state.storyboard.length) s.push('到 <strong>04 分鏡腳本</strong> 建立鏡頭並指定首尾幀。');
+  if(state.assets.length&&!state.qa.lastRun) s.push('到 <strong>07 品質檢查</strong> 跑一次 QA 閉環，鎖定提示詞純淨與資產完整。');
+  if(!s.length) s.push('管線已大致完整 — 可到 <strong>10 匯出</strong> 產生完整製作規格或備份 JSON。');
+  return s;
+}
+function qaSummary(){
+  const r=state.qa.results;const f=r.filter(x=>x.status==='fail').length,w=r.filter(x=>x.status==='warn').length,p=r.filter(x=>x.status==='pass').length;
+  return '<span class="mono"><span class="accent-2">'+p+' PASS</span> · <span style="color:#B8860B">'+w+' WARN</span> · <span class="accent">'+f+' FAIL</span></span>';
+}
+
+/* ---------- 01 Intake ---------- */
+function intakeBody(){
+  const plats=['youtube','shorts','reels','tiktok'];
+  return '<div class="grid2 reveal">'+
+    field('專案名稱 / TITLE','project.title',{ph:'例：最後的訊號 The Last Signal'})+
+    field('一句話故事 / LOGLINE','project.logline',{ph:'用一句話說清楚主角、衝突與賭注'})+
+  '</div>'+
+  field('世界觀 / WORLD','project.world',{type:'textarea',rows:3,ph:'時代、地點、規則、氛圍'})+
+  '<div class="grid2">'+
+    field('類型 / GENRE','project.genre',{ph:'科幻 / 懸疑 / 動作…'})+
+    field('調性 / TONE','project.tone',{ph:'冷峻、史詩、詩意…'})+
+    field('目標觀眾 / AUDIENCE','project.audience',{ph:'例：18–34 科幻影迷'})+
+    field('語言 / LANGUAGE','project.language',{})+
+  '</div>'+
+  '<div class="field"><label>目標平台 / PLATFORMS</label><div class="chips" data-chipscope="project.platforms">'+
+    plats.map(p=>'<button type="button" class="chip" data-chip="'+p+'" aria-pressed="'+state.project.platforms.includes(p)+'">'+p.toUpperCase()+'</button>').join('')+
+  '</div></div>'+
+  '<div class="grid2">'+
+    field('預估片長 / DURATION','project.duration',{ph:'例：54 秒 / 3 分鐘'})+
+    field('畫幅 / ASPECT','project.aspect',{type:'select',options:[['16:9','16:9 橫向'],['9:16','9:16 直向'],['1:1','1:1 方形'],['4:5','4:5'],['2.39:1','2.39:1 寬銀幕'],['21:9','21:9']],rerender:true})+
+    field('執行模式 / MODE','project.mode',{type:'select',rerender:true,options:[['staged','staged · 分階段'],['integrated','integrated · 一次到位'],['single_asset','single_asset · 單一資產'],['prompt_only','prompt_only · 僅提示詞']]})+
+  '</div>'+
+  '<div class="note reveal"><div class="lbl">模式說明</div>'+esc(modeGuide())+'</div>';
+}
+
+/* ---------- 02 Visual Bible ---------- */
+function bibleBody(){
+  return '<p class="lead reveal" style="margin-bottom:var(--space-8)">全域視覺總綱是所有提示詞的基底。此處定義的風格、光線、色彩會自動注入每個資產與鏡頭的英文提示詞。<strong>建議以英文填寫</strong>以維持提示詞純淨。</p>'+
+  field('整體風格 / OVERALL STYLE','bible.overallStyle',{type:'textarea',en:true,rows:2,ph:'e.g. gritty cinematic sci-fi, anamorphic, film grain, Roger Deakins lighting'})+
+  '<div class="grid2">'+
+    field('色彩 / PALETTE','bible.palette',{en:true,ph:'teal and amber, desaturated'})+
+    field('鏡頭 / LENS','bible.lens',{en:true,ph:'35mm anamorphic, shallow depth of field'})+
+    field('光線 / LIGHTING','bible.lighting',{en:true,ph:'low-key, volumetric god rays'})+
+    field('渲染風格 / RENDER STYLE','bible.renderStyle',{en:true,ph:'photorealistic, octane render, 8k'})+
+    field('時代 / ERA','bible.era',{ph:'近未來 2090'})+
+    field('情緒 / MOOD','bible.mood',{en:true,ph:'tense, melancholic, awe'})+
+  '</div>'+
+  field('參考 / REFERENCES','bible.references',{type:'textarea',rows:2,ph:'導演、影片、畫家、參考連結（僅供你自己記錄）'})+
+  '<div class="btnrow"><button class="btn btn--ghost" data-nav="assets">前往資產庫 →</button></div>';
+}
+
+/* ---------- 03 Asset Library ---------- */
+function assetsBody(){
+  let h='<div class="btnrow reveal"><button class="btn btn--solid" data-action="add-asset">'+ICON.plus+'新增資產</button>'+
+    '<span class="sub mono" style="font-size:.75rem">共 '+state.assets.length+' 個資產 · 每個畫面實體都應獨立管理</span></div>';
+  if(!state.assets.length){
+    h+='<div class="note reveal" style="margin-top:var(--space-6)"><div class="lbl">資產隔離原則</div>禁止把兩個角色、不同年齡／服裝／損傷狀態合併為同一資產。每個資產都需有唯一英文代號與完整欄位。</div>';
+  }else{
+    h+='<div class="ledger reveal">'+state.assets.map(a=>(
+      '<div class="lrow" data-action="edit-asset" data-id="'+a.id+'" aria-selected="'+(selectedAsset===a.id)+'">'+
+        '<span class="code">'+esc(a.code)+'</span>'+
+        '<span><span class="nm">'+esc(a.name||'（未命名）')+'</span> <span class="meta">'+esc(ASSET_CLASSES[a.class]||a.class)+'</span></span>'+
+        '<span class="rgt"><span class="tag">'+esc(a.version||'v1')+'</span>'+
+        (a.positivePrompt?'<span class="tag" style="border-color:var(--accent-2);color:var(--accent-2)">PROMPT ✓</span>':'')+
+        '<span class="dot '+(a.riskNote?'dot--risk':'dot--ok')+'" title="'+(a.riskNote?'有風險提醒':'無風險標記')+'"></span></span>'+
+      '</div>'
+    )).join('')+'</div>';
+  }
+  if(selectedAsset){const a=state.assets.find(x=>x.id===selectedAsset);if(a)h+=assetEditor(a);}
+  return h;
+}
+function assetEditor(a){
+  const platChips=PLATFORMS_IMAGE.concat(PLATFORMS_VIDEO).map(p=>'<button type="button" class="chip" data-assetplat="'+p+'" data-id="'+a.id+'" aria-pressed="'+((a.platforms||[]).includes(p))+'">'+p+'</button>').join('');
+  const af=(label,fldKey,opts)=>{opts=opts||{};const val=esc(a[fldKey]||'');const cls=opts.en?' en':'';
+    const ph=opts.ph?' placeholder="'+esc(opts.ph)+'"':'';
+    let inp;
+    if(opts.type==='textarea')inp='<textarea class="'+cls.trim()+'" data-list="assets" data-id="'+a.id+'" data-field="'+fldKey+'" rows="'+(opts.rows||3)+'"'+ph+'>'+val+'</textarea>';
+    else if(opts.type==='select')inp='<select data-list="assets" data-id="'+a.id+'" data-field="'+fldKey+'" data-rer="1">'+opts.options.map(o=>'<option value="'+esc(o[0])+'"'+(a[fldKey]===o[0]?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select>';
+    else inp='<input class="'+cls.trim()+'" type="text" data-list="assets" data-id="'+a.id+'" data-field="'+fldKey+'" value="'+val+'"'+ph+(opts.rer?' data-rer="1"':'')+'>';
+    return '<div class="field"><label>'+esc(label)+'</label>'+inp+(opts.hint?'<div class="hint">'+esc(opts.hint)+'</div>':'')+'</div>';};
+
+  return '<div class="editor reveal"><h3>'+esc(a.code)+' · '+esc(a.name||'未命名資產')+'</h3>'+
+    '<div class="grid2">'+
+      af('資產類別 / CLASS','class',{type:'select',options:Object.entries(ASSET_CLASSES)})+
+      af('資產名稱 / NAME','name',{ph:'例：女主角 Aria'})+
+      af('唯一代號 / CODE','code',{hint:'全專案唯一，英文+數字'})+
+      af('版本 / VERSION','version',{ph:'v1'})+
+    '</div>'+
+    '<div class="grid2">'+
+      af('敘事功能 / NARRATIVE','narrativeFunction',{type:'textarea',rows:2,ph:'此資產在故事中的作用'})+
+      af('視覺功能 / VISUAL','visualFunction',{type:'textarea',rows:2,ph:'視覺上要傳達的訊號'})+
+    '</div>'+
+    '<div class="grid2">'+
+      af('固定欄位 / FIXED（不可變識別特徵）','fixedFields',{type:'textarea',en:true,rows:2,ph:'e.g. silver short hair, scar over left eye, navy field jacket'})+
+      af('可變欄位 / VARIABLE（可變狀態）','variableFields',{type:'textarea',en:true,rows:2,ph:'e.g. expression, pose, weather, time of day'})+
+    '</div>'+
+    '<div class="grid2">'+
+      af('尺寸 / 特徵標註 / DIMENSIONS','dimensions',{en:true,ph:'height 1.8m, athletic build'})+
+      af('渲染風格 / RENDER STYLE','renderStyle',{en:true,ph:'留空則沿用視覺總綱'})+
+    '</div>'+
+    af('四視圖描述 / FOUR-VIEW','fourView',{type:'textarea',en:true,rows:2,ph:'front / side / back / 3-4 view notes'})+
+    '<div class="btnrow"><button class="btn btn--accent" data-action="compile-asset" data-id="'+a.id+'">'+ICON.wand+'編譯英文提示詞</button>'+
+      '<span class="hint" style="margin:0">依視覺總綱 + 上方欄位自動生成正向/負向/影片/一致性提示詞，可再手動微調。</span></div>'+
+    promptBlock('靜態正向提示詞 / POSITIVE',a.positivePrompt,'assets',a.id,'positivePrompt')+
+    promptBlock('靜態負向提示詞 / NEGATIVE',a.negativePrompt,'assets',a.id,'negativePrompt')+
+    promptBlock('動態影片提示詞 / VIDEO',a.videoPrompt,'assets',a.id,'videoPrompt')+
+    promptBlock('一致性維持提示詞 / CONSISTENCY',a.consistencyPrompt,'assets',a.id,'consistencyPrompt')+
+    '<div class="field" style="margin-top:var(--space-6)"><label>適用平台 / PLATFORMS</label><div class="chips">'+platChips+'</div></div>'+
+    af('風險提醒 / RISK NOTE','riskNote',{type:'textarea',rows:2,ph:'IP / 商標 / 真實人物 / 未成年 / 暴力等風險'})+
+    '<div class="btnrow"><button class="btn btn--ghost" data-action="close-asset">收合</button>'+
+      '<button class="btn btn--danger" data-action="del-asset" data-id="'+a.id+'">'+ICON.trash+'刪除資產</button></div>'+
+  '</div>';
+}
+function promptBlock(label,val,list,id,field){
+  return '<div class="promptblk"><div class="ph"><span class="lbl">'+esc(label)+'</span>'+
+    '<button class="iconbtn" data-action="copy-field" data-list="'+list+'" data-id="'+id+'" data-field="'+field+'" aria-label="複製 '+esc(label)+'">'+ICON.copy+'複製</button></div>'+
+    '<textarea class="en" data-list="'+list+'" data-id="'+id+'" data-field="'+field+'" rows="3" placeholder="點上方「編譯」自動產生，或手動貼入。英文純淨、可直接複製。">'+esc(val||'')+'</textarea></div>';
+}
+function promptBlockBind(label,bind){
+  const val=esc(getPath(state,bind)||'');
+  return '<div class="promptblk"><div class="ph"><span class="lbl">'+esc(label)+'</span>'+
+    '<button class="iconbtn" data-action="copy-bind" data-bind="'+bind+'" aria-label="複製 '+esc(label)+'">'+ICON.copy+'複製</button></div>'+
+    '<textarea class="en" data-bind="'+bind+'" rows="3" placeholder="點上方按鈕自動產生，或手動貼入。">'+val+'</textarea></div>';
+}
+
+/* ---------- 04 Storyboard ---------- */
+function storyboardBody(){
+  let h='<div class="btnrow reveal"><button class="btn btn--solid" data-action="add-shot">'+ICON.plus+'新增鏡頭</button>'+
+    '<span class="sub mono" style="font-size:.75rem">共 '+state.storyboard.length+' 個鏡頭 · 每鏡需具備首幀與尾幀</span></div>';
+  if(!state.storyboard.length){
+    h+='<div class="note reveal" style="margin-top:var(--space-6)"><div class="lbl">連續性原則</div>未定義的資產不得進入分鏡。每個鏡頭都要指定參考資產、首幀狀態與尾幀狀態，確保跨鏡一致。</div>';
+  }else{
+    h+='<div class="ledger reveal">'+state.storyboard.map((s,i)=>{
+      const refs=(s.assetRefs||[]).map(id=>{const a=state.assets.find(x=>x.id===id);return a?a.code:null;}).filter(Boolean).join(' · ');
+      const ok=s.firstFrame&&s.lastFrame;
+      return '<div class="lrow" data-action="edit-shot" data-id="'+s.id+'" aria-selected="'+(selectedShot===s.id)+'">'+
+        '<span class="code">'+esc(s.code)+'</span>'+
+        '<span><span class="nm">'+esc(s.description?s.description.slice(0,40):'（未描述）')+'</span> <span class="meta">'+esc(refs||'無資產')+'</span></span>'+
+        '<span class="rgt"><span class="tag">'+(s.duration?esc(s.duration)+'s':'—')+'</span>'+
+        '<span class="dot '+(ok?'dot--ok':'dot--risk')+'" title="'+(ok?'首尾幀完整':'缺首幀或尾幀')+'"></span></span>'+
+      '</div>';
+    }).join('')+'</div>';
+  }
+  if(selectedShot){const s=state.storyboard.find(x=>x.id===selectedShot);if(s)h+=shotEditor(s);}
+  return h;
+}
+function shotEditor(s){
+  const sceneOpts=state.assets.filter(a=>a.class==='scene');
+  const assetChips=state.assets.map(a=>'<button type="button" class="chip" data-shotref="'+a.id+'" data-id="'+s.id+'" aria-pressed="'+((s.assetRefs||[]).includes(a.id))+'">'+esc(a.code)+'</button>').join('')||'<span class="hint">尚無資產，請先到資產庫建立。</span>';
+  const sf=(label,fld,opts)=>{opts=opts||{};const val=esc(s[fld]||'');const cls=opts.en?' en':'';const ph=opts.ph?' placeholder="'+esc(opts.ph)+'"':'';
+    let inp;
+    if(opts.type==='textarea')inp='<textarea class="'+cls.trim()+'" data-list="storyboard" data-id="'+s.id+'" data-field="'+fld+'" rows="'+(opts.rows||2)+'"'+ph+'>'+val+'</textarea>';
+    else inp='<input class="'+cls.trim()+'" type="text" data-list="storyboard" data-id="'+s.id+'" data-field="'+fld+'" value="'+val+'"'+ph+(opts.rer?' data-rer="1"':'')+'>';
+    return '<div class="field"><label>'+esc(label)+'</label>'+inp+'</div>';};
+  return '<div class="editor reveal"><h3>'+esc(s.code)+'</h3>'+
+    sf('鏡頭描述 / DESCRIPTION','description',{type:'textarea',rows:2,ph:'這個鏡頭發生什麼動作'})+
+    '<div class="grid2">'+
+      '<div class="field"><label>所屬場景 / SCENE</label><select data-list="storyboard" data-id="'+s.id+'" data-field="sceneRef">'+
+        '<option value="">—</option>'+sceneOpts.map(a=>'<option value="'+a.id+'"'+(s.sceneRef===a.id?' selected':'')+'>'+esc(a.code+' '+a.name)+'</option>').join('')+'</select></div>'+
+      sf('鏡頭運動 / CAMERA','cameraMove',{en:true,ph:'slow dolly-in, handheld'})+
+      sf('時長(秒) / DURATION','duration',{ph:'4'})+
+    '</div>'+
+    '<div class="field"><label>參考資產 / ASSET REFS</label><div class="chips">'+assetChips+'</div></div>'+
+    sf('首幀狀態 / FIRST FRAME','firstFrame',{type:'textarea',en:true,rows:2,ph:'EN：opening composition & subject state'})+
+    sf('尾幀狀態 / LAST FRAME','lastFrame',{type:'textarea',en:true,rows:2,ph:'EN：closing composition & subject state'})+
+    sf('連續性註記 / CONTINUITY','continuityNote',{type:'textarea',rows:2,ph:'與前後鏡的銜接、光線、走位'})+
+    '<div class="btnrow"><button class="btn btn--accent" data-action="compile-shot" data-id="'+s.id+'">'+ICON.wand+'編譯影片提示詞</button></div>'+
+    promptBlock('影片提示詞 / VIDEO PROMPT',s.videoPrompt,'storyboard',s.id,'videoPrompt')+
+    '<div class="btnrow"><button class="btn btn--ghost" data-action="close-shot">收合</button>'+
+      '<button class="btn btn--danger" data-action="del-shot" data-id="'+s.id+'">'+ICON.trash+'刪除鏡頭</button></div>'+
+  '</div>';
+}
+
+/* ---------- 05 Prompt Compiler ---------- */
+function compilerBody(){
+  const isImg=compiler.kind==='image';
+  const plats=isImg?PLATFORMS_IMAGE:PLATFORMS_VIDEO;
+  if(!plats.includes(compiler.platform))compiler.platform=plats[0];
+  const sources=isImg?state.assets:state.assets.concat(state.storyboard.map(s=>Object.assign({__shot:true},s)));
+  return '<p class="lead reveal" style="margin-bottom:var(--space-8)">選擇輸出型態、來源與平台，自動把結構化欄位編譯成該平台慣用格式。<strong>不同平台不共用同一條提示詞</strong>。</p>'+
+  '<div class="field reveal"><label>輸出型態 / KIND</label><div class="chips">'+
+    '<button type="button" class="chip" data-compkind="image" aria-pressed="'+isImg+'">靜態圖像 IMAGE</button>'+
+    '<button type="button" class="chip" data-compkind="video" aria-pressed="'+(!isImg)+'">動態影片 VIDEO</button></div></div>'+
+  '<div class="field reveal"><label>目標平台 / PLATFORM</label><div class="chips">'+
+    plats.map(p=>'<button type="button" class="chip" data-compplat="'+p+'" aria-pressed="'+(compiler.platform===p)+'">'+p+'</button>').join('')+'</div></div>'+
+  '<div class="field reveal"><label>來源 / SOURCE</label><select data-compsource="1">'+
+    '<option value="">— 選擇資產'+(isImg?'':' 或鏡頭')+' —</option>'+
+    sources.map(o=>'<option value="'+(o.__shot?'shot:':'asset:')+o.id+'"'+((compiler.sourceType+':'+compiler.sourceId)===((o.__shot?'shot':'asset')+':'+o.id)?' selected':'')+'>'+(o.__shot?'[鏡頭] '+esc(o.code+' '+(o.description||'').slice(0,24)):'[資產] '+esc(o.code+' '+o.name))+'</option>').join('')+
+  '</select></div>'+
+  '<div id="compilerOut">'+compilerOutput()+'</div>'+
+  platformNotes(compiler.platform);
+}
+function compilerOutput(){
+  if(!compiler.sourceId)return '<div class="note">選擇來源後即時生成可複製提示詞。</div>';
+  let src;
+  if(compiler.sourceType==='shot'){src=state.storyboard.find(x=>x.id===compiler.sourceId);if(src)src=Object.assign({__shot:true},src);}
+  else src=state.assets.find(x=>x.id===compiler.sourceId);
+  if(!src)return '<div class="note">來源已不存在，請重新選擇。</div>';
+  let out;
+  if(compiler.kind==='image'){
+    if(src.__shot)return '<div class="note">鏡頭請切換到「動態影片」型態編譯。</div>';
+    out=adaptImage(compiler.platform,src);
+  }else out=adaptVideo(compiler.platform,src);
+  const pure=hasCJK(out)?'<span class="tag" style="border-color:var(--accent);color:var(--accent)">含非英文字元</span>':'<span class="tag" style="border-color:var(--accent-2);color:var(--accent-2)">英文純淨 ✓</span>';
+  return '<div class="promptblk reveal"><div class="ph"><span class="lbl">'+esc(compiler.platform.toUpperCase())+' · '+(compiler.kind==='image'?'IMAGE':'VIDEO')+' '+pure+'</span>'+
+    '<button class="iconbtn" data-action="copy-pre" aria-label="複製提示詞">'+ICON.copy+'複製</button></div>'+
+    '<pre>'+esc(out)+'</pre></div>';
+}
+function platformNotes(p){
+  const notes={
+    midjourney:'重視構圖、主體辨識度、材質與光影。已附 --ar 畫幅、--style raw、--no 負向關鍵字。',
+    stable_diffusion:'正/負向可拆解；附 ControlNet/Reference 與 LoRA 提示以固定一致性。',
+    dalle:'重視自然語言清晰度與安全語義，已內建避免文字/浮水印的指令。',
+    runway:'圖生影片：強調首幀、尾幀、動作分段與物理連續性。',
+    kling:'圖生影片：首尾幀 + 鏡頭運動 + 環境反應，動作分段描述。',
+    hailuo:'圖生影片：首尾幀 + 高保真一致性約束，避免形變閃爍。',
+    sora:'長時序敘事：場景連續、鏡頭語言、角色保真與時間流穩定。',
+    veo:'長時序敘事：強調時間連貫、鏡頭語言與角色一致性。'
+  };
+  return '<div class="note reveal"><div class="lbl">'+esc(p.toUpperCase())+' 轉譯重點</div>'+esc(notes[p]||'')+'</div>';
+}
+
+/* ---------- 06 Marketing ---------- */
+function marketingBody(){
+  return '<p class="lead reveal" style="margin-bottom:var(--space-8)">縮圖底圖、標題、描述與標籤策略。縮圖提示詞可由視覺總綱與主要資產自動生成。</p>'+
+  '<div class="btnrow reveal"><button class="btn btn--accent" data-action="gen-thumb">'+ICON.wand+'生成縮圖底圖提示詞</button></div>'+
+  promptBlockBind('縮圖底圖提示詞 / THUMBNAIL','marketing.thumbnailPrompt')+
+  '<div class="field" style="margin-top:var(--space-6)"><label>標題候選 / TITLE OPTIONS</label>'+
+    '<div id="titleList">'+listItems('titleOptions','標題')+'</div>'+
+    '<button class="btn btn--ghost btn--sm" data-action="add-list" data-key="titleOptions" style="margin-top:var(--space-2)">'+ICON.plus+'新增標題</button></div>'+
+  field('影片描述 / DESCRIPTION','marketing.description',{type:'textarea',rows:4,ph:'前 2 行最關鍵；含關鍵詞與行動呼籲'})+
+  '<div class="field"><label>標籤 / TAGS</label><div id="tagList">'+listItems('tags','標籤')+'</div>'+
+    '<button class="btn btn--ghost btn--sm" data-action="add-list" data-key="tags" style="margin-top:var(--space-2)">'+ICON.plus+'新增標籤</button></div>';
+}
+function listItems(key,label){
+  const arr=state.marketing[key]||[];
+  if(!arr.length)return '<div class="hint">尚無'+esc(label)+'。</div>';
+  return arr.map((v,i)=>'<div style="display:flex;gap:var(--space-2);margin-bottom:var(--space-2)">'+
+    '<input type="text" data-mlist="'+key+'" data-idx="'+i+'" value="'+esc(v)+'">'+
+    '<button class="iconbtn" data-action="del-list" data-key="'+key+'" data-idx="'+i+'" aria-label="刪除">'+ICON.trash+'</button></div>').join('');
+}
+
+/* ---------- 07 QA ---------- */
+function qaBody(){
+  let h='<div class="btnrow reveal"><button class="btn btn--solid" data-action="run-qa">'+ICON.check+'執行 QA 閉環</button>';
+  if(state.qa.results.some(r=>r.fixable&&r.status!=='pass'))h+='<button class="btn btn--accent" data-action="autofix">'+ICON.wand+'自動修正可修項</button>';
+  h+='</div>';
+  if(!state.qa.lastRun)return h+'<div class="note reveal" style="margin-top:var(--space-6)"><div class="lbl">QA 閉環</div>檢查結構、資產完整性、唯一代號、固定/可變欄位、角色混合、未定義資產、首尾幀、英文純淨、負向提示詞、平台版本、IP/審核風險與版本紀錄。失敗項不直接輸出，先自動修正再標示。</div>';
+  h+='<p class="sub reveal" style="margin:var(--space-6) 0 var(--space-2)">最近執行：'+new Date(state.qa.lastRun).toLocaleString('zh-TW')+'　'+qaSummary()+'</p>';
+  h+='<div class="reveal">'+state.qa.results.map(r=>(
+    '<div class="qarow '+r.status+'"><span class="ic">'+(r.status==='pass'?ICON.check:r.status==='warn'?ICON.warn:ICON.alert)+'</span>'+
+    '<span><strong>'+esc(r.label)+'</strong>'+(r.detail?'<div class="det">'+esc(r.detail)+'</div>':'')+'</span>'+
+    '<span class="st '+(r.status==='pass'?'accent-2':r.status==='fail'?'accent':'')+'" style="'+(r.status==='warn'?'color:#B8860B':'')+'">'+r.status.toUpperCase()+(r.fixable&&r.status!=='pass'?' · 可修':'')+'</span></div>'
+  )).join('')+'</div>';
+  return h;
+}
+
+/* ---------- 08 Risk ---------- */
+function riskBody(){
+  let h='<div class="btnrow reveal"><button class="btn btn--solid" data-action="add-risk">'+ICON.plus+'新增風險項</button>'+
+    '<button class="btn btn--accent" data-action="scan-risk">'+ICON.wand+'自動掃描風險關鍵字</button></div>';
+  if(!state.risks.length){h+='<div class="note reveal" style="margin-top:var(--space-6)"><div class="lbl">風險控管</div>檢查 IP、商標、真實人物、未成年人、血腥、極端暴力與平台審核風險，並提供低風險替代語義。</div>';}
+  else{
+    h+='<div class="reveal" style="margin-top:var(--space-6)">'+state.risks.map(r=>(
+      '<div class="editor" style="margin-top:var(--space-4);border-top-color:'+(r.severity==='high'?'var(--accent)':r.severity==='med'?'#B8860B':'var(--accent-2)')+'">'+
+        '<div class="grid2">'+
+          '<div class="field"><label>風險類型 / TYPE</label><input type="text" data-list="risks" data-id="'+r.id+'" data-field="type" value="'+esc(r.type)+'"></div>'+
+          '<div class="field"><label>嚴重度 / SEVERITY</label><select data-list="risks" data-id="'+r.id+'" data-field="severity" data-rer="1">'+
+            ['low','med','high'].map(s=>'<option value="'+s+'"'+(r.severity===s?' selected':'')+'>'+s+'</option>').join('')+'</select></div>'+
+        '</div>'+
+        '<div class="field"><label>描述 / DESCRIPTION</label><textarea data-list="risks" data-id="'+r.id+'" data-field="description" rows="2">'+esc(r.description)+'</textarea></div>'+
+        '<div class="field"><label>低風險替代 / MITIGATION</label><textarea data-list="risks" data-id="'+r.id+'" data-field="mitigation" rows="2">'+esc(r.mitigation)+'</textarea></div>'+
+        '<div class="btnrow"><button class="btn btn--danger btn--sm" data-action="del-risk" data-id="'+r.id+'">'+ICON.trash+'刪除</button></div>'+
+      '</div>'
+    )).join('')+'</div>';
+  }
+  return h;
+}
+
+/* ---------- 09 Version ---------- */
+function versionBody(){
+  let h='<p class="lead reveal" style="margin-bottom:var(--space-8)">自我升級與版本管理。封存目前版本會記錄偵測到的問題、已套用修正與下一輪建議，方便迭代追蹤（不會擅自改寫專案）。</p>'+
+  '<div class="btnrow reveal"><button class="btn btn--solid" data-action="bump-version">'+ICON.save+'封存目前版本並遞增</button>'+
+    '<span class="sub mono" style="font-size:.8rem">目前 '+esc(state.meta.version)+'</span></div>';
+  if(!state.changelog.length)h+='<div class="note reveal" style="margin-top:var(--space-6)">尚無版本紀錄。</div>';
+  else h+='<div class="ledger reveal" style="margin-top:var(--space-6)">'+state.changelog.slice().reverse().map(c=>(
+    '<div style="border-bottom:var(--rule-w) solid var(--rule);padding:var(--space-4) var(--space-1)">'+
+      '<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="code mono accent">'+esc(c.version)+'</span>'+
+      '<span class="meta mono" style="font-size:.68rem;color:var(--n-500)">'+new Date(c.date).toLocaleString('zh-TW')+'</span></div>'+
+      kv('偵測問題',c.detectedIssues)+kv('已套用修正',c.appliedFixes)+kv('可重用規則',c.reusableRules)+kv('下一版建議',c.nextSuggestion)+
+    '</div>'
+  )).join('')+'</div>';
+  return h;
+}
+function kv(k,v){if(!v)return '';return '<div style="margin-top:var(--space-2)"><span class="lbl" style="display:inline">'+esc(k)+'：</span> <span class="sub">'+esc(v)+'</span></div>';}
+
+/* ---------- 10 IO ---------- */
+function ioBody(){
+  return '<p class="lead reveal" style="margin-bottom:var(--space-8)">離線持久化：匯出 JSON 備份整個專案，或匯出完整製作規格 Markdown。資料也會自動存於瀏覽器本機（localStorage）。</p>'+
+  '<div class="grid2 reveal">'+
+    '<div><span class="lbl">專案備份 / PROJECT FILE</span><div class="btnrow" style="margin-top:var(--space-2)">'+
+      '<button class="btn btn--solid" data-action="export-json">'+ICON.download+'匯出 JSON</button>'+
+      '<button class="btn btn--ghost" data-action="import-json">'+ICON.upload+'匯入 JSON</button></div>'+
+      '<div class="hint" style="margin-top:var(--space-2)">含全部資產、分鏡、提示詞、風險與版本紀錄。</div></div>'+
+    '<div><span class="lbl">製作規格 / SPEC SHEET</span><div class="btnrow" style="margin-top:var(--space-2)">'+
+      '<button class="btn btn--accent" data-action="export-md">'+ICON.download+'匯出 Markdown</button></div>'+
+      '<div class="hint" style="margin-top:var(--space-2)">繁中 Markdown，英文提示詞獨立呈現，可交付或存檔。</div></div>'+
+  '</div>'+
+  '<input type="file" id="importFile" accept=".json,application/json" style="position:absolute;left:-9999px">'+
+  '<div class="band reveal"><p class="pull">所有運算皆在你的瀏覽器本機完成 — <span class="accent">不連網、不上傳</span>。字體若離線會自動退回系統宋體/黑體。</p></div>'+
+  '<div class="reveal"><span class="lbl">危險操作 / DANGER</span><div class="btnrow"><button class="btn btn--danger" data-action="reset-all">'+ICON.trash+'清空並重設專案</button></div></div>';
+}
+
+const VIEWS={
+  dashboard:{sub:'專案儀表板 — 模式、進度與下一步。',body:dashboardBody},
+  intake:{sub:'故事概念、世界觀、平台、片長與執行模式。資訊不足時以「推定值」補足。',body:intakeBody},
+  bible:{sub:'全域視覺總綱：所有提示詞的風格基底。',body:bibleBody},
+  assets:{sub:'角色 / 生物 / 場景 / 道具 / 特效。每個畫面實體都是獨立資產。',body:assetsBody},
+  storyboard:{sub:'鏡頭、首尾幀與資產連續性。',body:storyboardBody},
+  compiler:{sub:'跨平台提示詞編譯：Midjourney / SD / DALL·E / Runway / Kling / Hailuo / Sora / Veo。',body:compilerBody},
+  marketing:{sub:'縮圖底圖、標題、描述與標籤策略。',body:marketingBody},
+  qa:{sub:'輸出前的品質檢查閉環，失敗項先自動修正再標示。',body:qaBody},
+  risk:{sub:'IP / 商標 / 真實人物 / 未成年 / 暴力 / 審核風險與低風險替代。',body:riskBody},
+  version:{sub:'版本變更紀錄與下一輪自我優化建議。',body:versionBody},
+  io:{sub:'匯出 / 匯入專案，產生製作規格文件。',body:ioBody}
+};
+
+/* ============================================================
+   QA ENGINE
+   ============================================================ */
+function runQA(){
+  const R=[];const add=(label,status,detail,fixable)=>R.push({label,status,detail:detail||'',fixable:!!fixable});
+  add('專案結構','project'in state&&'assets'in state?'pass':'fail','基本結構欄位存在。');
+  add('專案名稱',state.project.title?'pass':'warn',state.project.title?'已設定。':'尚未填寫專案名稱（01 專案設定）。');
+  // assets complete
+  if(!state.assets.length)add('資產完整性','warn','尚無任何資產。');
+  else{
+    const incomplete=state.assets.filter(a=>!a.name||!a.fixedFields);
+    add('資產完整性',incomplete.length?'warn':'pass',incomplete.length?incomplete.map(a=>a.code).join(', ')+' 缺名稱或固定欄位。':'所有資產具備名稱與固定欄位。');
+  }
+  // unique codes
+  const codes=state.assets.map(a=>a.code);const dup=codes.filter((c,i)=>codes.indexOf(c)!==i||!c);
+  add('唯一資產代號',dup.length?'fail':'pass',dup.length?'重複或空白代號：'+[...new Set(dup)].join(', '):'全部代號唯一。',true);
+  // fixed vs variable
+  const noVar=state.assets.filter(a=>a.fixedFields&&!a.variableFields);
+  add('固定 / 可變欄位分離',noVar.length?'warn':'pass',noVar.length?noVar.map(a=>a.code).join(', ')+' 未填可變欄位。':'已區分固定與可變欄位。');
+  // character mixing heuristic
+  const mixed=state.assets.filter(a=>/\s(and|&)\s|[、＋]|\s\+\s/i.test(a.name||''));
+  add('避免角色混合',mixed.length?'warn':'pass',mixed.length?mixed.map(a=>a.code).join(', ')+' 名稱疑似合併多個主體，建議拆分為獨立資產。':'未偵測到資產合併。');
+  // undefined asset in storyboard
+  const badRefs=[];state.storyboard.forEach(s=>(s.assetRefs||[]).forEach(id=>{if(!state.assets.find(a=>a.id===id))badRefs.push(s.code);}));
+  add('未定義資產進入分鏡',badRefs.length?'fail':'pass',badRefs.length?[...new Set(badRefs)].join(', ')+' 參考了不存在的資產。':'分鏡資產引用皆有效。',true);
+  // first/last frame
+  if(state.storyboard.length){
+    const noFrame=state.storyboard.filter(s=>!s.firstFrame||!s.lastFrame);
+    add('分鏡首尾幀',noFrame.length?'fail':'pass',noFrame.length?noFrame.map(s=>s.code).join(', ')+' 缺首幀或尾幀。':'所有鏡頭具備首尾幀。');
+  }
+  // english purity
+  const impure=[];state.assets.forEach(a=>['positivePrompt','negativePrompt','videoPrompt','consistencyPrompt'].forEach(f=>{if(hasCJK(a[f]))impure.push(a.code+'.'+f);}));
+  state.storyboard.forEach(s=>{if(hasCJK(s.videoPrompt))impure.push(s.code+'.video');});
+  add('英文提示詞純淨',impure.length?'fail':'pass',impure.length?'含中文：'+impure.join(', '):'英文提示詞欄位無 CJK 字元。');
+  // negative prefix
+  const hasNeg=state.assets.filter(a=>a.positivePrompt||a.negativePrompt);
+  const badNeg=hasNeg.filter(a=>a.negativePrompt&&!a.negativePrompt.trim().toLowerCase().startsWith('no text'));
+  add('負向提示詞起始',!hasNeg.length?'warn':badNeg.length?'fail':'pass',!hasNeg.length?'尚未編譯任何提示詞。':badNeg.length?badNeg.map(a=>a.code).join(', ')+' 負向未以 "no text, words..." 起始。':'負向提示詞格式正確。',true);
+  // platform versions
+  const noPlat=state.assets.filter(a=>(a.positivePrompt)&&!(a.platforms&&a.platforms.length));
+  add('平台版本標註',noPlat.length?'warn':'pass',noPlat.length?noPlat.map(a=>a.code).join(', ')+' 未指定適用平台。':'已標註適用平台。');
+  // risk
+  const riskHits=scanRisks(true);
+  add('IP / 審核風險',riskHits.length?'warn':'pass',riskHits.length?'偵測到：'+riskHits.map(r=>r.type).join(', ')+'（可到 08 風險控管處理）':'未偵測到明顯風險關鍵字。');
+  // version
+  add('版本紀錄',state.changelog.length?'pass':'warn',state.changelog.length?'已有 '+state.changelog.length+' 筆版本紀錄。':'尚無版本紀錄（09 版本與升級）。',true);
+
+  state.qa={lastRun:Date.now(),results:R};save();
+}
+function autofix(){
+  let fixes=[];
+  // unique/empty codes
+  const seen={};
+  state.assets.forEach(a=>{
+    if(!a.code||seen[a.code]){a.code=nextCodeUnique(a.class,seen);fixes.push('重新指派代號');}
+    seen[a.code]=true;
+  });
+  // negative prefix
+  state.assets.forEach(a=>{
+    if(a.negativePrompt&&!a.negativePrompt.trim().toLowerCase().startsWith('no text')){
+      a.negativePrompt=NEG_BASE+', '+a.negativePrompt.trim();fixes.push('補負向前綴 '+a.code);
+    }
+  });
+  // remove dangling refs
+  state.storyboard.forEach(s=>{if(s.assetRefs)s.assetRefs=s.assetRefs.filter(id=>state.assets.find(a=>a.id===id));});
+  // ensure a version record
+  if(!state.changelog.length){bumpVersion(true);fixes.push('建立首個版本紀錄');}
+  save();runQA();
+  toast(fixes.length?'已自動修正 '+fixes.length+' 項':'沒有可自動修正的項目');
+}
+function nextCodeUnique(cls,seen){const pre=CLASS_PREFIX[cls]||'AST';let n=1,c;do{c=pre+'_'+String(n++).padStart(3,'0');}while(seen[c]);return c;}
+
+/* ============================================================
+   RISK SCAN
+   ============================================================ */
+function gatherText(){
+  let t=[state.project.logline,state.project.world,state.project.genre,state.project.tone].join(' ');
+  state.assets.forEach(a=>{t+=' '+[a.name,a.narrativeFunction,a.visualFunction,a.fixedFields,a.variableFields,a.positivePrompt,a.riskNote].join(' ');});
+  state.storyboard.forEach(s=>{t+=' '+[s.description,s.firstFrame,s.lastFrame].join(' ');});
+  return t;
+}
+function scanRisks(silent){
+  const txt=gatherText();const hits=[];
+  RISK_KEYWORDS.forEach(k=>{if(k.re.test(txt))hits.push(k);});
+  if(silent)return hits;
+  let added=0;
+  hits.forEach(k=>{
+    if(!state.risks.find(r=>r.type===k.type)){
+      state.risks.push({id:uid(),type:k.type,severity:'med',description:'自動掃描偵測到相關內容，請人工複核。',mitigation:k.mit});added++;
+    }
+  });
+  save();renderView();
+  toast(added?'新增 '+added+' 個風險項':'未發現新的風險關鍵字');
+}
+
+/* ============================================================
+   MARKDOWN EXPORT
+   ============================================================ */
+function exportMarkdown(){
+  const p=state.project,b=state.bible;const L=[];
+  L.push('# '+(p.title||'未命名專案')+' — AI 短片製作規格書');
+  L.push('');L.push('> 由 AI Cinematic Short Film Production OS 產出 · '+new Date().toLocaleString('zh-TW')+' · '+state.meta.version);
+  L.push('');L.push('## 1. 專案概要');
+  L.push('- 一句話故事：'+(p.logline||'—'));
+  L.push('- 類型 / 調性：'+(p.genre||'—')+' / '+(p.tone||'—'));
+  L.push('- 世界觀：'+(p.world||'—'));
+  L.push('- 目標平台：'+((p.platforms||[]).join(', ')||'—')+'　片長：'+(p.duration||'—')+'　畫幅：'+(p.aspect||'—'));
+  L.push('- 執行模式：'+p.mode);
+  L.push('');L.push('## 2. 全域視覺總綱');
+  [['整體風格',b.overallStyle],['色彩',b.palette],['鏡頭',b.lens],['光線',b.lighting],['渲染風格',b.renderStyle],['時代',b.era],['情緒',b.mood]].forEach(x=>L.push('- '+x[0]+'：'+(x[1]||'—')));
+  L.push('');L.push('## 3. 資產庫');
+  if(!state.assets.length)L.push('（無）');
+  state.assets.forEach(a=>{
+    L.push('');L.push('### '+a.code+' · '+(a.name||'')+'　['+(ASSET_CLASSES[a.class]||a.class)+']　'+(a.version||'v1'));
+    L.push('- 敘事功能：'+(a.narrativeFunction||'—'));
+    L.push('- 視覺功能：'+(a.visualFunction||'—'));
+    L.push('- 固定欄位：'+(a.fixedFields||'—'));
+    L.push('- 可變欄位：'+(a.variableFields||'—'));
+    L.push('- 尺寸特徵：'+(a.dimensions||'—'));
+    L.push('- 四視圖：'+(a.fourView||'—'));
+    L.push('- 適用平台：'+((a.platforms||[]).join(', ')||'—'));
+    if(a.riskNote)L.push('- 風險提醒：'+a.riskNote);
+    if(a.positivePrompt){L.push('');L.push('**Positive prompt**');L.push('```');L.push(a.positivePrompt);L.push('```');}
+    if(a.negativePrompt){L.push('**Negative prompt**');L.push('```');L.push(a.negativePrompt);L.push('```');}
+    if(a.videoPrompt){L.push('**Video prompt**');L.push('```');L.push(a.videoPrompt);L.push('```');}
+    if(a.consistencyPrompt){L.push('**Consistency prompt**');L.push('```');L.push(a.consistencyPrompt);L.push('```');}
+  });
+  L.push('');L.push('## 4. 分鏡腳本');
+  if(!state.storyboard.length)L.push('（無）');
+  state.storyboard.forEach(s=>{
+    const refs=(s.assetRefs||[]).map(id=>{const a=state.assets.find(x=>x.id===id);return a?a.code:id;}).join(', ');
+    L.push('');L.push('### '+s.code+(s.duration?'（'+s.duration+'s）':''));
+    L.push('- 描述：'+(s.description||'—'));
+    L.push('- 場景：'+(()=>{const a=state.assets.find(x=>x.id===s.sceneRef);return a?a.code+' '+a.name:'—';})());
+    L.push('- 參考資產：'+(refs||'—')+'　鏡頭運動：'+(s.cameraMove||'—'));
+    L.push('- 連續性：'+(s.continuityNote||'—'));
+    if(s.firstFrame){L.push('**First frame**');L.push('```');L.push(s.firstFrame);L.push('```');}
+    if(s.lastFrame){L.push('**Last frame**');L.push('```');L.push(s.lastFrame);L.push('```');}
+    if(s.videoPrompt){L.push('**Video prompt**');L.push('```');L.push(s.videoPrompt);L.push('```');}
+  });
+  L.push('');L.push('## 5. 行銷包裝');
+  L.push('- 標題候選：'+((state.marketing.titleOptions||[]).filter(Boolean).join(' / ')||'—'));
+  L.push('- 描述：'+(state.marketing.description||'—'));
+  L.push('- 標籤：'+((state.marketing.tags||[]).filter(Boolean).join(', ')||'—'));
+  if(state.marketing.thumbnailPrompt){L.push('');L.push('**Thumbnail prompt**');L.push('```');L.push(state.marketing.thumbnailPrompt);L.push('```');}
+  L.push('');L.push('## 6. 風險控管報告');
+  if(!state.risks.length)L.push('（無已記錄風險）');
+  state.risks.forEach(r=>L.push('- ['+r.severity.toUpperCase()+'] '+r.type+'：'+(r.description||'')+' → 替代：'+(r.mitigation||'—')));
+  L.push('');L.push('## 7. QA 檢查報告');
+  if(!state.qa.lastRun)L.push('（尚未執行）');
+  else state.qa.results.forEach(r=>L.push('- ['+r.status.toUpperCase()+'] '+r.label+(r.detail?'：'+r.detail:'')));
+  L.push('');L.push('## 8. 版本變更紀錄');
+  if(!state.changelog.length)L.push('（無）');
+  state.changelog.slice().reverse().forEach(c=>{
+    L.push('');L.push('### '+c.version+'（'+new Date(c.date).toLocaleString('zh-TW')+'）');
+    if(c.detectedIssues)L.push('- 偵測問題：'+c.detectedIssues);
+    if(c.appliedFixes)L.push('- 已套用修正：'+c.appliedFixes);
+    if(c.reusableRules)L.push('- 可重用規則：'+c.reusableRules);
+    if(c.nextSuggestion)L.push('- 下一版建議：'+c.nextSuggestion);
+  });
+  download(slug()+'_spec.md',L.join('\n'),'text/markdown;charset=utf-8');
+  toast('已匯出製作規格 Markdown');
+}
+
+/* ============================================================
+   VERSION
+   ============================================================ */
+function bumpVersion(silent){
+  const issues=state.qa.results?state.qa.results.filter(r=>r.status==='fail').map(r=>r.label):[];
+  const warns=state.qa.results?state.qa.results.filter(r=>r.status==='warn').map(r=>r.label):[];
+  const parts=(state.meta.version||'v0.1.0').replace(/^v/,'').split('.').map(Number);
+  parts[2]=(parts[2]||0)+1;const nv='v'+parts.join('.');
+  state.changelog.push({
+    version:state.meta.version,date:Date.now(),
+    detectedIssues:issues.length?issues.join('；'):'無重大失敗項',
+    appliedFixes:'—（手動封存）',
+    reusableRules:'資產隔離、英文提示詞純淨、負向前綴 no text,words,letters,watermark,signature',
+    nextSuggestion:warns.length?('優先處理：'+warns.slice(0,3).join('、')):'補齊分鏡與平台版本，跑一次 QA。'
+  });
+  state.meta.version=nv;save();
+  if(!silent){renderView();updateBadges();toast('已封存並遞增至 '+nv);}
+}
+
+/* ============================================================
+   EVENTS
+   ============================================================ */
+function updateBadges(){
+  document.getElementById('projTitleDisplay').textContent=state.project.title||'未命名專案';
+  document.getElementById('modeBadge').textContent='MODE — '+(state.project.mode||'staged').toUpperCase();
+  document.getElementById('verBadge').textContent=state.meta.version;
+}
+function setTheme(t){document.documentElement.setAttribute('data-theme',t);
+  document.getElementById('themeBtn').innerHTML=t==='dark'?ICON.sun:ICON.moon;
+  try{localStorage.setItem('scfp_theme',t);}catch(e){}}
+
+const view=document.getElementById('view');
+// text input → state (no re-render)
+view.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.bind){setPath(state,t.dataset.bind,t.value);save();return;}
+  if(t.dataset.list){const it=state[t.dataset.list].find(x=>x.id===t.dataset.id);if(it){it[t.dataset.field]=t.value;save();}return;}
+  if(t.dataset.mlist){state.marketing[t.dataset.mlist][+t.dataset.idx]=t.value;save();return;}
+});
+// change (blur/select) → maybe re-render
+view.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.bind){setPath(state,t.dataset.bind,t.value);save();updateBadges();if(t.dataset.rerender)renderView();return;}
+  if(t.dataset.list){const it=state[t.dataset.list].find(x=>x.id===t.dataset.id);if(it){it[t.dataset.field]=t.value;save();if(t.dataset.rer)renderView();}return;}
+  if(t.dataset.compsource!==undefined){const v=t.value;if(v){const[ty,id]=v.split(':');compiler.sourceType=ty;compiler.sourceId=id;}else{compiler.sourceId=null;}document.getElementById('compilerOut').innerHTML=compilerOutput();return;}
+});
+// clicks
+document.addEventListener('click',e=>{
+  const nav=e.target.closest('[data-nav]');if(nav){go(nav.dataset.nav);return;}
+  const chip=e.target.closest('[data-chip]');if(chip){const arr=state.project.platforms;const v=chip.dataset.chip;const i=arr.indexOf(v);if(i<0)arr.push(v);else arr.splice(i,1);save();chip.setAttribute('aria-pressed',arr.includes(v));return;}
+  const ap=e.target.closest('[data-assetplat]');if(ap){const a=state.assets.find(x=>x.id===ap.dataset.id);if(a){a.platforms=a.platforms||[];const v=ap.dataset.assetplat;const i=a.platforms.indexOf(v);if(i<0)a.platforms.push(v);else a.platforms.splice(i,1);save();ap.setAttribute('aria-pressed',a.platforms.includes(v));}return;}
+  const sr=e.target.closest('[data-shotref]');if(sr){const s=state.storyboard.find(x=>x.id===sr.dataset.id);if(s){s.assetRefs=s.assetRefs||[];const v=sr.dataset.shotref;const i=s.assetRefs.indexOf(v);if(i<0)s.assetRefs.push(v);else s.assetRefs.splice(i,1);save();sr.setAttribute('aria-pressed',s.assetRefs.includes(v));}return;}
+  const ck=e.target.closest('[data-compkind]');if(ck){compiler.kind=ck.dataset.compkind;renderView();return;}
+  const cp=e.target.closest('[data-compplat]');if(cp){compiler.platform=cp.dataset.compplat;renderView();return;}
+  const act=e.target.closest('[data-action]');if(act){handleAction(act.dataset.action,act);return;}
+});
+function handleAction(a,el){
+  switch(a){
+    case 'new-project':if(confirm('開新專案會清空目前內容（建議先匯出 JSON）。確定？')){state=newState();selectedAsset=selectedShot=null;save();updateBadges();go('intake');}break;
+    case 'reset-all':if(confirm('清空並重設所有資料？此動作無法復原。')){state=newState();save();updateBadges();go('dashboard');}break;
+    case 'load-demo':loadDemo();break;
+    case 'add-asset':{const cls='character';const na={id:uid(),class:cls,code:nextCode(cls),name:'',version:'v1',platforms:[],narrativeFunction:'',visualFunction:'',fixedFields:'',variableFields:'',dimensions:'',fourView:'',renderStyle:'',positivePrompt:'',negativePrompt:'',videoPrompt:'',consistencyPrompt:'',riskNote:''};state.assets.push(na);selectedAsset=na.id;save();renderView();break;}
+    case 'edit-asset':selectedAsset=selectedAsset===el.dataset.id?null:el.dataset.id;renderView();break;
+    case 'close-asset':selectedAsset=null;renderView();break;
+    case 'del-asset':if(confirm('刪除此資產？')){state.assets=state.assets.filter(x=>x.id!==el.dataset.id);selectedAsset=null;save();renderView();}break;
+    case 'compile-asset':{const a=state.assets.find(x=>x.id===el.dataset.id);if(a){a.positivePrompt=compilePositive(a);a.negativePrompt=compileNegative(a);a.videoPrompt=compileVideo(a);a.consistencyPrompt=compileConsistency(a);if(!a.platforms.length)a.platforms=['midjourney'];save();renderView();toast('已編譯 '+a.code+' 的英文提示詞');}break;}
+    case 'add-shot':{const ns={id:uid(),code:shotCode(),description:'',sceneRef:'',cameraMove:'',duration:'',assetRefs:[],firstFrame:'',lastFrame:'',continuityNote:'',videoPrompt:''};state.storyboard.push(ns);selectedShot=ns.id;save();renderView();break;}
+    case 'edit-shot':selectedShot=selectedShot===el.dataset.id?null:el.dataset.id;renderView();break;
+    case 'close-shot':selectedShot=null;renderView();break;
+    case 'del-shot':if(confirm('刪除此鏡頭？')){state.storyboard=state.storyboard.filter(x=>x.id!==el.dataset.id);selectedShot=null;save();renderView();}break;
+    case 'compile-shot':{const s=state.storyboard.find(x=>x.id===el.dataset.id);if(s){s.videoPrompt=adaptVideo('runway',Object.assign({__shot:true},s));save();renderView();toast('已編譯 '+s.code+' 影片提示詞');}break;}
+    case 'copy-field':{const arr=state[el.dataset.list];const obj=arr&&arr.find?arr.find(x=>x.id===el.dataset.id):null;copyText(obj?obj[el.dataset.field]:'');break;}
+    case 'copy-bind':copyText(getPath(state,el.dataset.bind));break;
+    case 'copy-pre':{const blk=el.closest('.promptblk');const pre=blk&&blk.querySelector('pre');copyText(pre?pre.textContent:'');break;}
+    case 'gen-thumb':{const hero=state.assets.find(x=>x.class==='character')||state.assets[0];state.marketing.thumbnailPrompt=joinParts([state.bible.overallStyle,hero?('dramatic close-up of the main subject, '+(hero.fixedFields||'')):'bold central subject','strong rim light, high contrast, negative space for title, eye-catching thumbnail composition',state.bible.palette,'no text, leave clean area for overlay title']);save();renderView();toast('已生成縮圖提示詞');break;}
+    case 'add-list':{state.marketing[el.dataset.key]=state.marketing[el.dataset.key]||[];state.marketing[el.dataset.key].push('');save();renderView();break;}
+    case 'del-list':{state.marketing[el.dataset.key].splice(+el.dataset.idx,1);save();renderView();break;}
+    case 'run-qa':runQA();renderView();toast('QA 完成');break;
+    case 'autofix':autofix();renderView();break;
+    case 'add-risk':state.risks.push({id:uid(),type:'',severity:'med',description:'',mitigation:''});save();renderView();break;
+    case 'del-risk':state.risks=state.risks.filter(x=>x.id!==el.dataset.id);save();renderView();break;
+    case 'scan-risk':scanRisks(false);break;
+    case 'bump-version':bumpVersion(false);break;
+    case 'export-json':download(slug()+'.scfp.json',JSON.stringify(state,null,2),'application/json');toast('已匯出 JSON 備份');break;
+    case 'export-md':exportMarkdown();break;
+    case 'import-json':document.getElementById('importFile').click();break;
+  }
+}
+document.getElementById('themeBtn').addEventListener('click',()=>{
+  const cur=document.documentElement.getAttribute('data-theme');setTheme(cur==='dark'?'light':'dark');
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='importFile'&&e.target.files&&e.target.files[0]){
+    const fr=new FileReader();
+    fr.onload=()=>{try{const s=JSON.parse(fr.result);if(s&&s.project){state=migrate(s);selectedAsset=selectedShot=null;save();updateBadges();go('dashboard');toast('已匯入專案');}else toast('檔案格式不符');}catch(err){toast('JSON 解析失敗');}};
+    fr.readAsText(e.target.files[0]);e.target.value='';
+  }
+});
+
+/* ============================================================
+   DEMO
+   ============================================================ */
+function loadDemo(){
+  state=newState();
+  state.project={title:'最後的訊號 The Last Signal',logline:'末日後的無線電技師收到一段不該存在的訊號，循線走入廢棄軌道站，發現人類最後的希望也是最大的謊言。',
+    world:'2090 近未來，地表被沙塵覆蓋，倖存者依賴地下軌道站維生。',genre:'科幻 / 懸疑',tone:'冷峻、孤寂、史詩',
+    audience:'18–34 科幻影迷',language:'繁體中文',platforms:['youtube','shorts'],duration:'90 秒',aspect:'2.39:1',mode:'integrated'};
+  state.bible={overallStyle:'gritty cinematic sci-fi, anamorphic, fine film grain, photorealistic',palette:'teal shadows and amber highlights, desaturated',
+    lens:'35mm anamorphic, shallow depth of field',lighting:'low-key, volumetric god rays through dust',renderStyle:'photorealistic, octane render, 8k',
+    era:'2090',mood:'tense, melancholic, awe',references:'Blade Runner 2049, Dune'};
+  const c1={id:uid(),class:'character',code:'CHAR_001',name:'Mara 無線電技師',version:'v1',platforms:['midjourney','runway'],
+    narrativeFunction:'主角，循訊號揭開真相',visualFunction:'孤獨倖存者，堅毅但疲憊',
+    fixedFields:'woman in her 30s, short silver hair, scar over left eyebrow, weathered olive field jacket, analog headset around neck',
+    variableFields:'expression, pose, dust level on face, lighting',dimensions:'height 1.7m, lean build',
+    fourView:'front, side, back and 3/4 reference views, neutral pose, consistent outfit',renderStyle:'',positivePrompt:'',negativePrompt:'',videoPrompt:'',consistencyPrompt:'',riskNote:''};
+  const s1={id:uid(),class:'scene',code:'SCN_001',name:'廢棄軌道站',version:'v1',platforms:['midjourney'],
+    narrativeFunction:'訊號源所在，真相揭曉地',visualFunction:'巨大、空曠、被沙塵侵蝕的工業遺跡',
+    fixedFields:'abandoned underground rail station, rusted steel pillars, dust-covered floor, broken signage, one shaft of light from above',
+    variableFields:'time of day, dust density, emergency lights on/off',dimensions:'vast cavernous hall, 40m ceiling',
+    fourView:'wide establishing, medium platform view, detail of control booth',renderStyle:'',positivePrompt:'',negativePrompt:'',videoPrompt:'',consistencyPrompt:'',riskNote:''};
+  const p1={id:uid(),class:'prop',code:'PROP_001',name:'手持訊號接收器',version:'v1',platforms:['midjourney'],
+    narrativeFunction:'引導主角的關鍵物件',visualFunction:'老舊但精密的類比裝置',
+    fixedFields:'handheld analog signal receiver, brushed aluminum body, glowing green oscilloscope screen, worn leather strap, physical dials',
+    variableFields:'screen reading, scratches, lighting',dimensions:'25cm handheld device',
+    fourView:'front, back, side, screen detail',renderStyle:'',positivePrompt:'',negativePrompt:'',videoPrompt:'',consistencyPrompt:'',riskNote:''};
+  [c1,s1,p1].forEach(a=>{a.positivePrompt=compilePositive(a);a.negativePrompt=compileNegative(a);a.videoPrompt=compileVideo(a);a.consistencyPrompt=compileConsistency(a);});
+  state.assets=[c1,s1,p1];
+  state.storyboard=[{id:uid(),code:'SHOT_001',description:'Mara 舉起接收器，綠光映在臉上，緩緩走入光束',sceneRef:s1.id,cameraMove:'slow dolly-in',duration:'5',
+    assetRefs:[c1.id,p1.id],firstFrame:'Mara stands in shadow at the edge of the vast station, receiver dark in her hand',
+    lastFrame:'Mara steps into the shaft of light, green screen glow on her face, dust swirling',continuityNote:'承接上一鏡的遠景，光束位置一致',videoPrompt:''}];
+  state.storyboard[0].videoPrompt=adaptVideo('runway',Object.assign({__shot:true},state.storyboard[0]));
+  state.marketing={thumbnailPrompt:'',titleOptions:['末日後她收到了不該存在的訊號','The Last Signal — 90秒科幻短片'],
+    description:'2090，沙塵掩埋的世界。一段不該存在的訊號，一個關於希望的謊言。',tags:['sci-fi','shortfilm','AI film','dystopia','cinematic']};
+  save();updateBadges();go('dashboard');runQA();toast('已載入範例專案');
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+(function init(){
+  let theme='light';try{theme=localStorage.getItem('scfp_theme')||'light';}catch(e){}
+  setTheme(theme);
+  updateBadges();renderNav();renderView();
+})();
+</script>
+</body>
+</html>
