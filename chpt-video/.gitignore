@@ -1,0 +1,10 @@
+# 中間產物（可由腳本重建，不入版控）
+out/clips/
+out/_review/
+out/_*.png
+out/_silent.mp4
+out/bed.m4a
+out/concat.txt
+out/CHPT_*.mp4
+__pycache__/
+*.pyc
